@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水泳指導補助 シフト管理システム 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap');
+
+:root {
+  --ink: #0e1f2e;
+  --deep: #0a3d5c;
+  --pool: #0e6e9e;
+  --wave: #2196c4;
+  --sky: #56b8e0;
+  --foam: #c8eaf6;
+  --mist: #e8f5fc;
+  --sand: #f2f5f8;
+  --white: #ffffff;
+  --coral: #e8503a;
+  --mint: #1eb89a;
+  --amber: #e8a020;
+  --border: #cde2ee;
+  --text2: #4a7090;
+  --text3: #7a98aa;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--sand);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: var(--deep);
+  color: #fff;
+  padding: 0 28px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(10,61,92,.5);
+}
+.hdr-logo { font-size: 1.5rem; }
+.hdr-title { font-size: 1rem; font-weight: 900; letter-spacing: .02em; }
+.hdr-sub { font-size: .7rem; opacity: .55; margin-top: 1px; }
+.hdr-spacer { flex: 1; }
+.hdr-badge {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: .72rem;
+  color: rgba(255,255,255,.8);
+}
+
+/* ── TABS ── */
+.nav {
+  background: var(--ink);
+  display: flex;
+  padding: 0 20px;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-tab {
+  padding: 10px 16px;
+  color: rgba(255,255,255,.45);
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all .18s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.nav-tab:hover { color: rgba(255,255,255,.8); }
+.nav-tab.on {
+  color: #fff;
+  border-bottom-color: var(--sky);
+  background: rgba(255,255,255,.06);
+}
+.step-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--pool);
+  color: #fff;
+  font-size: .65rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── LAYOUT ── */
+.main { padding: 18px 20px; max-width: 1280px; margin: 0 auto; }
+.sec { display: none; }
+.sec.on { display: block; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.row4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 8px rgba(10,61,92,.06);
+}
+.card-hd {
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--deep);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-hd::before {
+  content: '';
+  width: 3px; height: 15px;
+  background: linear-gradient(to bottom, var(--wave), var(--sky));
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ── FORM ── */
+.fg { margin-bottom: 10px; }
+label {
+  display: block;
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 3px;
+  letter-spacing: .02em;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: .84rem;
+  color: var(--ink);
+  background: var(--mist);
+  outline: none;
+  transition: border-color .15s, background .15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--wave);
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 64px; }
+select[multiple] { height: 68px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  border: none;
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .16s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.97); }
+.btn-pool { background: var(--pool); color: #fff; }
+.btn-pool:hover { background: var(--deep); box-shadow: 0 3px 10px rgba(14,110,158,.35); }
+.btn-mint { background: var(--mint); color: #fff; }
+.btn-mint:hover { background: #189980; }
+.btn-coral { background: var(--coral); color: #fff; }
+.btn-coral:hover { background: #c43a26; }
+.btn-ghost { background: transparent; color: var(--pool); border: 1.5px solid var(--pool); }
+.btn-ghost:hover { background: var(--foam); }
+.btn-amber { background: var(--amber); color: #fff; }
+.btn-amber:hover { background: #c8881a; }
+.btn-sm { padding: 4px 10px; font-size: .76rem; }
+.btn-lg { padding: 11px 22px; font-size: .88rem; }
+.brow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ── TABLE ── */
+.tbl { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.tbl th {
+  background: var(--deep);
+  color: #fff;
+  padding: 7px 10px;
+  text-align: left;
+  font-weight: 500;
+  font-size: .76rem;
+  position: sticky;
+  top: 0;
+}
+.tbl td { padding: 7px 10px; border-bottom: 1px solid #e4eef4; vertical-align: middle; }
+.tbl tbody tr:hover td { background: var(--mist); }
+.tbl tbody tr:last-child td { border-bottom: none; }
+.tbl-wrap { overflow-y: auto; max-height: 340px; border-radius: 8px; border: 1px solid var(--border); }
+
+/* ── SHIFT GRID ── */
+.sg-wrap { overflow: auto; max-height: 500px; border-radius: 8px; border: 1px solid var(--border); }
+.sg { border-collapse: collapse; font-size: .74rem; }
+.sg th {
+  background: var(--deep);
+  color: #fff;
+  padding: 6px 8px;
+  text-align: center;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  font-weight: 500;
+}
+.sg th.pin { text-align: left; position: sticky; left: 0; z-index: 20; min-width: 120px; }
+.sg td { padding: 4px 6px; border: 1px solid #dceef6; text-align: center; min-width: 34px; }
+.sg td.pin-cell {
+  text-align: left;
+  background: var(--mist);
+  color: var(--deep);
+  font-weight: 500;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  min-width: 120px;
+  padding: 5px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.sg td.pin-cell:hover { background: var(--foam); }
+.sg td.want { background: #d4f5ee; }
+.sg input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--mint); cursor: pointer; }
+
+/* ── BADGE ── */
+.bd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: .72rem;
+  font-weight: 700;
+  gap: 3px;
+}
+.bd-ok { background: #d4f5ee; color: #0d7a5f; }
+.bd-ng { background: #fde8e5; color: #b83020; }
+.bd-warn { background: #fff3d0; color: #8a6000; }
+.bd-pool { background: var(--foam); color: var(--pool); }
+.bd-gray { background: #eee; color: #666; }
+
+/* ── ALERT ── */
+.alrt {
+  padding: 9px 13px;
+  border-radius: 7px;
+  font-size: .79rem;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.6;
+}
+.alrt-i { background: var(--foam); color: var(--deep); border-left: 3px solid var(--sky); }
+.alrt-ok { background: #d4f5ee; color: #0d5a44; border-left: 3px solid var(--mint); }
+.alrt-w { background: #fff3d0; color: #6a4a00; border-left: 3px solid var(--amber); }
+
+/* ── ASSIGN RESULTS ── */
+.asgn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.asgn-card {
+  background: var(--mist);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+.asgn-date {
+  font-weight: 700;
+  color: var(--deep);
+  font-size: .82rem;
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.asgn-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: .79rem;
+  flex-wrap: wrap;
+}
+.asgn-sch { font-weight: 600; color: var(--wave); min-width: 120px; }
+.asgn-names { color: #555; font-size: .75rem; }
+
+/* ── LOAD BAR ── */
+.load-bar-bg { height: 8px; background: #e0eef5; border-radius: 4px; overflow: hidden; min-width: 80px; display: inline-block; width: 100%; }
+.load-bar { height: 100%; background: linear-gradient(90deg, var(--wave), var(--mint)); border-radius: 4px; transition: width .3s; }
+
+/* ── MAIL PANEL ── */
+.mail-layout { display: grid; grid-template-columns: 300px 1fr; gap: 14px; height: 600px; }
+.mail-sidebar {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.mail-sidebar-hd {
+  background: var(--deep);
+  color: #fff;
+  padding: 10px 14px;
+  font-size: .8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.mail-search {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.mail-search input { font-size: .8rem; padding: 6px 10px; }
+.mail-list-inner { overflow-y: auto; flex: 1; }
+.mail-item {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f0f4f7;
+  cursor: pointer;
+  transition: background .12s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mail-item:hover { background: var(--mist); }
+.mail-item.sel { background: var(--foam); border-left: 3px solid var(--wave); }
+.mail-item-name { font-weight: 600; font-size: .82rem; color: var(--ink); }
+.mail-item-sub { font-size: .72rem; color: var(--text3); margin-top: 1px; }
+.mail-item-status {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #ddd;
+}
+.mail-item-status.sent { background: var(--mint); }
+.mail-item-status.ready { background: var(--amber); }
+
+.mail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+.mail-toolbar {
+  background: var(--mist);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.mail-meta { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: .8rem; flex-shrink: 0; }
+.mail-meta-row { display: flex; gap: 8px; margin-bottom: 4px; align-items: center; }
+.mail-meta-row:last-child { margin-bottom: 0; }
+.mail-meta-label { color: var(--text2); font-weight: 600; min-width: 36px; }
+.mail-meta-val { color: var(--ink); }
+.mail-body-wrap { flex: 1; overflow-y: auto; padding: 0; }
+.mail-body-txt {
+  padding: 16px;
+  font-size: .82rem;
+  line-height: 2;
+  white-space: pre-wrap;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--ink);
+  min-height: 100%;
+}
+.mail-status-bar {
+  background: var(--mist);
+  border-top: 1px solid var(--border);
+  padding: 8px 16px;
+  font-size: .75rem;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ── FAX SHEET ── */
+.fax-selector { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; padding: 2px; }
+.fax-sch-btn {
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: .8rem;
+  transition: all .15s;
+  background: #fff;
+  text-align: left;
+  font-family: inherit;
+}
+.fax-sch-btn:hover { border-color: var(--wave); background: var(--mist); }
+.fax-sch-btn.sel { border-color: var(--wave); background: var(--foam); font-weight: 700; color: var(--deep); }
+.fax-preview-wrap { background: #fff; border: 2px solid var(--ink); padding: 20px 24px; font-size: 12px; max-height: 600px; overflow-y: auto; }
+.fax-h1 { font-size: 1.2rem; font-weight: 900; color: var(--deep); text-align: center; border-bottom: 3px double var(--deep); padding-bottom: 10px; margin-bottom: 18px; letter-spacing: .1em; }
+.fax-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 20px; margin-bottom: 16px; font-size: .82rem; }
+.fax-meta-item { display: flex; gap: 6px; }
+.fax-meta-item b { color: var(--deep); min-width: 58px; }
+.fax-tbl { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: 8px; }
+.fax-tbl th { background: var(--deep); color: #fff; padding: 7px 12px; text-align: center; }
+.fax-tbl td { padding: 7px 12px; border: 1px solid #999; text-align: center; }
+.fax-tbl td.left { text-align: left; }
+.fax-foot { margin-top: 20px; padding-top: 10px; border-top: 1px solid #ccc; font-size: .78rem; color: #555; line-height: 1.8; }
+
+/* ── STAT CARDS ── */
+.stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.stat-c {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100px;
+}
+.stat-n { font-size: 1.4rem; font-weight: 900; color: var(--deep); }
+.stat-l { font-size: .72rem; color: var(--text3); }
+
+/* ── PROGRESS ── */
+.progress-wrap { background: #e4eef5; border-radius: 6px; height: 12px; overflow: hidden; width: 100%; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--wave), var(--mint)); border-radius: 6px; transition: width .4s; }
+
+/* ── MISC ── */
+.tag-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { background: var(--foam); color: var(--pool); border-radius: 20px; padding: 2px 9px; font-size: .73rem; font-weight: 600; }
+.muted { color: var(--text3); }
+.sch-cell { padding:3px 5px; border:1px solid #dceef6; vertical-align:top; min-width:44px; font-size:.68rem; line-height:1.4; }
+.sch-cell-name { padding:5px 8px; border:1px solid #dceef6; background:var(--mist); font-weight:600; font-size:.73rem; color:var(--deep); position:sticky; left:0; z-index:2; min-width:120px; }
+.sch-head { background:var(--deep); color:#fff; padding:5px 6px; border:1px solid #1a4f6e; font-size:.7rem; font-weight:500; position:sticky; top:0; z-index:3; text-align:center; }
+.sch-head.corner { position:sticky; left:0; z-index:4; }
+.sch-tag { display:inline-block; background:var(--foam); color:var(--deep); border-radius:3px; padding:1px 4px; margin:1px 0; font-size:.66rem; line-height:1.3; }
+.sch-tag-staff { background:#d4f5ee; color:#0d5a44; }
+.sch-head-sat { background:#3a6186; }
+.sch-head-sun { background:#7a3030; }
+.sch-cell-sat { background:#f0f4ff; }
+.sch-cell-sun { background:#fff0f0; }
+.sch-cell-empty { background:#fafafa; }
+.empty-msg { text-align: center; padding: 28px; color: var(--text3); font-size: .85rem; }
+
+@media (max-width: 780px) {
+  .row2, .row3, .row4 { grid-template-columns: 1fr; }
+  .mail-layout { grid-template-columns: 1fr; height: auto; }
+  .mail-sidebar { height: 280px; }
+  .mail-main { height: 400px; }
+}
+
+@media print {
+  body > * { display: none !important; }
+  #fax-print-target {
+    display: block !important;
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    padding: 15mm;
+    background: #fff;
+    font-family: 'Meiryo', 'MS PGothic', sans-serif;
+    font-size: 11pt;
+    color: #000;
+  }
+  @page { size: A4; margin: 0; }
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="hdr-logo">🏊</span>
+  <div>
+    <div class="hdr-title">水泳指導補助 シフト管理システム</div>
+    <div class="hdr-sub">スタッフ・学校登録 → シフト希望 → 優先設定 → 自動配置 → 個別メール → FAX</div>
+  </div>
+  <div class="hdr-spacer"></div>
+  <div class="hdr-badge" id="hdr-stat">スタッフ 0名 / 学校 0校</div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab on" onclick="go('staff')"><span class="step-dot">1</span>スタッフ</div>
+  <div class="nav-tab" onclick="go('schools')"><span class="step-dot">2</span>学校</div>
+  <div class="nav-tab" onclick="go('shift')"><span class="step-dot">3</span>シフト希望</div>
+  <div class="nav-tab" onclick="go('priority')"><span class="step-dot">4</span>優先設定</div>
+  <div class="nav-tab" onclick="go('assign')"><span class="step-dot">5</span>自動配置</div>
+  <div class="nav-tab" onclick="go('mail')"><span class="step-dot">6</span>個別メール</div>
+  <div class="nav-tab" onclick="go('fax')"><span class="step-dot">7</span>FAXシート</div>
+  <div class="nav-tab" onclick="go('schedule')"><span class="step-dot">8</span>全体予定表</div>
+  <div class="nav-tab" onclick="go('data')" style="margin-left:auto;border-left:1px solid rgba(255,255,255,.15);">💾 データ保存</div>
+</div>
+
+<div class="main">
+
+<!-- ========== 1. STAFF ========== -->
+<div class="sec on" id="sec-staff">
+  <div class="row2">
+    <div class="card">
+      <div class="card-hd">スタッフ登録</div>
+      <div class="row3 fg">
+        <div><label>氏名 *</label><input id="s-name" placeholder="山田 太郎"></div>
+        <div><label>メールアドレス *</label><input id="s-email" type="email" placeholder="yamada@example.com"></div>
+        <div><label>電話番号</label><input id="s-tel" placeholder="090-0000-0000"></div>
+      </div>
+      <div class="row2 fg">
+        <div><label>資格</label>
+          <select id="s-skill">
+            <option value="monitor">プール監視員</option>
+            <option value="instructor">水泳指導員</option>
+            <option value="both">監視員＋指導員</option>
+            <option value="lifesaving">救急救命士</option>
+          </select>
+        </div>
+        <div><label>勤務区分</label>
+          <select id="s-shift-type">
+            <option value="full">全日</option>
+            <option value="am">午前のみ</option>
+            <option value="pm">午後のみ</option>
+          </select>
+        </div>
+        <div><label>備考</label><input id="s-note" placeholder="エリア・交通手段等"></div>
+      </div>
+      <div class="brow">
+        <button class="btn btn-pool" onclick="addStaff()">＋ 追加</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSampleStaff()">2025年メンバー読込（144名）</button>
+        <button class="btn btn-coral btn-sm" onclick="clearStaff()">全削除</button>
+      </div>
+      <div class="brow" style="margin-top:10px;">
+        <div style="width:100%;">
+          <label style="font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:4px;display:block;">📂 Excelファイルから読込（スタッフ名簿をドラッグ＆ドロップ）</label>
+          <div id="excel-drop-zone" style="border:2px dashed var(--border);border-radius:8px;padding:16px;text-align:center;cursor:pointer;background:var(--mist);transition:all .15s;"
+            ondragover="event.preventDefault();this.style.borderColor='var(--wave)';this.style.background='var(--foam)';"
+            ondragleave="this.style.borderColor='var(--border)';this.style.background='var(--mist)';"
+            ondrop="handleExcelDrop(event)"
+            onclick="document.getElementById('excel-file-input').click()">
+            <div style="font-size:.85rem;color:var(--text2);">ここにExcelファイルをドロップ　または　クリックして選択</div>
+            <div style="font-size:.75rem;color:var(--text3);margin-top:4px;">.xlsm / .xlsx に対応</div>
+          </div>
+          <input type="file" id="excel-file-input" accept=".xlsx,.xlsm" style="display:none;" onchange="handleExcelFile(this.files[0])">
+          <div id="excel-read-status" style="margin-top:8px;font-size:.78rem;"></div>
+          <div id="excel-preview-area" style="display:none;margin-top:10px;">
+            <div style="font-size:.8rem;font-weight:600;color:var(--deep);margin-bottom:6px;">読み込み内容プレビュー（上位10名）</div>
+            <div class="tbl-wrap" style="max-height:200px;">
+              <table class="tbl"><thead><tr><th>#</th><th>氏名</th><th>メールアドレス</th></tr></thead>
+              <tbody id="excel-preview-tbody"></tbody></table>
+            </div>
+            <div class="brow" style="margin-top:8px;">
+              <button class="btn btn-pool" onclick="applyExcelStaff()">✅ このデータでスタッフを更新</button>
+              <button class="btn btn-ghost btn-sm" onclick="cancelExcelPreview()">キャンセル</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">登録済みスタッフ <span class="bd bd-pool" id="staff-cnt">0名</span></div>
+      <div class="fg"><input id="staff-search" placeholder="🔍 名前・メールで検索" oninput="renderStaffTbl()"></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>氏名</th><th>メール</th><th>資格</th><th></th></tr></thead>
+          <tbody id="staff-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 2. SCHOOLS ========== -->
+<div class="sec" id="sec-schools">
+  <div class="row2">
+    <div class="card">
+      <div class="card-hd">学校登録</div>
+      <div class="row2 fg">
+        <div><label>学校名 *</label><input id="sch-name" placeholder="〇〇小学校"></div>
+        <div><label>担当者</label><input id="sch-contact" placeholder="体育主任 鈴木先生"></div>
+      </div>
+      <div class="row3 fg">
+        <div><label>FAX番号</label><input id="sch-fax" placeholder="03-0000-0000"></div>
+        <div><label>メールアドレス</label><input id="sch-email" placeholder="school@example.ed.jp"></div>
+        <div><label>必要人数/日</label><input id="sch-req" type="number" value="2" min="1" max="10"></div>
+      </div>
+      <div class="fg"><label>住所・備考</label><input id="sch-note" placeholder="杉並区〇〇 / 屋外プール"></div>
+      <div class="fg"><label>勤務時間（曜日別・例: 月=8:30-12:30 水=8:15-14:15）</label><input id="sch-hours" placeholder="例: 月=8:30-12:30 水=8:15-14:15 全日=8:30-15:30"></div>
+      <div class="brow">
+        <button class="btn btn-pool" onclick="addSchool()">＋ 追加</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSampleSchools()">実データ読込（44校）</button>
+        <button class="btn btn-coral btn-sm" onclick="clearSchools()">全削除</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">登録済み学校 <span class="bd bd-pool" id="school-cnt">0校</span></div>
+      <div class="fg"><input id="school-search" placeholder="🔍 学校名で検索" oninput="renderSchoolTbl()"></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>学校名</th><th>FAX</th><th>必要数</th><th>実施曜日</th><th>勤務時間</th><th></th></tr></thead>
+          <tbody id="school-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 3. SHIFT ========== -->
+<div class="sec" id="sec-shift">
+  <div class="card">
+    <div class="card-hd">対象期間・実施曜日</div>
+    <div class="row4 fg">
+      <div><label>開始日</label><input id="p-start" type="date"></div>
+      <div><label>終了日</label><input id="p-end" type="date"></div>
+      <div><label>実施曜日（複数可）</label>
+        <select id="p-days" multiple style="height:64px;">
+          <option value="1" selected>月曜</option><option value="2" selected>火曜</option>
+          <option value="3" selected>水曜</option><option value="4" selected>木曜</option>
+          <option value="5" selected>金曜</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="btn btn-pool btn-lg" style="width:100%;" onclick="buildShift()">📅 シフト表を生成</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="shift-card" style="display:none;">
+    <div class="card-hd">
+      シフト希望入力
+      <span class="bd bd-pool" id="shift-info"></span>
+      <span style="font-size:.74rem;color:var(--text3);font-weight:400;margin-left:8px;">✔=出勤可　名前クリック=行全選択</span>
+    </div>
+    <div class="alrt alrt-i">📌 各スタッフの出勤可能日にチェックを入れてください。一括操作：スタッフ名をクリックで全選択/全解除</div>
+    <div class="sg-wrap"><div id="sg-inner"></div></div>
+    <div class="brow">
+      <button class="btn btn-mint btn-lg" onclick="saveShifts()">💾 シフト希望を保存 → 自動配置へ</button>
+      <button class="btn btn-ghost btn-sm" onclick="allCheck()">全員✔</button>
+      <button class="btn btn-ghost btn-sm" onclick="allUncheck()">全員解除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 4. ASSIGN ========== -->
+<div class="sec" id="sec-assign">
+  <div class="card">
+    <div class="card-hd">自動最適配置エンジン</div>
+    <div class="alrt alrt-i">全日程 × 全学校を一括自動配置します。スタッフの担当数が均等になるよう最適化します。<br>⚠️ <strong>シフト希望を入力していない場合は全員欠員</strong>になります。③シフト希望タブでチェックを入れてから実行してください。</div>
+    <div class="row3 fg">
+      <div><label>配置モード</label>
+        <select id="a-mode">
+          <option value="balance">均等配分（担当数を平均化）</option>
+          <option value="fill">充足優先（必要人数を確実に埋める）</option>
+        </select>
+      </div>
+      <div><label>1スタッフ最大配置数</label><input id="a-max" type="number" value="30" min="1" max="200"></div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="btn btn-pool btn-lg" style="width:100%;" onclick="autoAssignAll()">⚡ 一括自動配置実行</button>
+      </div>
+    </div>
+    <div id="a-progress" style="display:none;" class="fg">
+      <label>配置処理中...</label>
+      <div class="progress-wrap"><div class="progress-fill" id="a-prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="stat-row" id="a-stats" style="display:none;"></div>
+
+  <div class="row2">
+    <div class="card" style="overflow:hidden;">
+      <div class="card-hd">配置結果（日程×学校）</div>
+      <div class="fg"><input id="asgn-search" placeholder="🔍 日付・学校名で絞込" oninput="renderAssign()"></div>
+      <div style="overflow-y:auto;max-height:460px;" id="assign-result">
+        <div class="empty-msg">自動配置ボタンを押すと結果が表示されます</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">スタッフ別担当回数</div>
+      <div class="tbl-wrap" style="max-height:460px;">
+        <table class="tbl">
+          <thead><tr><th>スタッフ名</th><th>担当回数</th><th>負荷</th></tr></thead>
+          <tbody id="load-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 5. MAIL ========== -->
+<div class="sec" id="sec-mail">
+  <div class="card">
+    <div class="card-hd">メール設定</div>
+    <div class="row4 fg">
+      <div>
+        <label>送信種別</label>
+        <select id="m-type" onchange="rebuildMailList();refreshMailBody();">
+          <option value="kinnmu">【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務依頼</option>
+          <option value="tsuika">【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務【追加】連絡</option>
+          <option value="henkou">【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務【変更】連絡</option>
+          <option value="cancel">【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務【キャンセル】連絡</option>
+          <option value="kakunin">【要確認】杉並・武蔵野　水泳指導補助　出勤確認表送付依頼</option>
+          <option value="school">学校への補助員配置通知</option>
+        </select>
+      </div>
+      <div><label>送信者（会社名）</label><input id="m-org" value="京浜企業株式会社" oninput="refreshMailBody()"></div>
+      <div><label>担当者名</label>
+          <select id="m-person" onchange="refreshMailBody()">
+            <option value="小野塚">小野塚</option>
+            <option value="真中">真中</option>
+            <option value="望月">望月</option>
+          </select>
+        </div>
+      <div><label>追記事項</label><input id="m-extra" placeholder="持ち物・集合時間等" oninput="refreshMailBody()"></div>
+    </div>
+    <div id="mail-stats" class="brow" style="margin-top:0;"></div>
+  </div>
+
+  <div class="mail-layout">
+    <div class="mail-sidebar">
+      <div class="mail-sidebar-hd">
+        <span>📋</span>
+        <span id="mail-list-title">送信対象一覧</span>
+        <span class="bd bd-warn" id="mail-list-cnt" style="margin-left:auto;">0件</span>
+      </div>
+      <div class="mail-search">
+        <input id="mail-search" placeholder="🔍 名前で検索" oninput="filterMailList()">
+      </div>
+      <div class="mail-list-inner" id="mail-list-inner">
+        <div class="empty-msg">④自動配置を実行すると一覧が表示されます</div>
+      </div>
+    </div>
+
+    <div class="mail-main">
+      <div class="mail-toolbar">
+        <button class="btn btn-pool btn-sm" onclick="copyMailBody()">📋 本文コピー</button>
+        <button class="btn btn-mint btn-sm" onclick="openMailer()">📧 Outlookで開く(.eml)</button>
+        <button class="btn btn-amber btn-sm" onclick="markSent()">✅ 送信済みにする</button>
+        <button class="btn btn-ghost btn-sm" onclick="downloadAllEml()">📦 全員分.emlを一括DL</button>
+        <span style="flex:1;"></span>
+        <span class="muted" id="mail-sent-info"></span>
+      </div>
+      <div class="mail-meta" id="mail-meta">
+        <div class="mail-meta-row"><span class="mail-meta-label">宛先</span><span class="mail-meta-val muted">（左のリストから選択）</span></div>
+        <div class="mail-meta-row"><span class="mail-meta-label">件名</span><span class="mail-meta-val muted" id="mail-subj-disp">−</span></div>
+      </div>
+      <div class="mail-body-wrap">
+        <div class="mail-body-txt" id="mail-body-disp">メール本文がここに表示されます</div>
+      </div>
+      <div class="mail-status-bar">
+        <span id="mail-progress-txt">未選択</span>
+        <span style="flex:1;"></span>
+        <span class="muted">左リストの ● = 送信済み</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 6. FAX ========== -->
+<div class="sec" id="sec-fax">
+  <div class="row2">
+    <div class="card">
+      <div class="card-hd">FAXシート設定</div>
+      <div class="row2 fg">
+        <div><label>送信者氏名</label><input id="f-sender" value="小野塚健一郎" oninput="renderFax()"></div>
+        <div><label>送信日</label><input id="f-date" type="date" onchange="renderFax()"></div>
+      </div>
+      <div class="fg"><label>伝言・特記事項</label><textarea id="f-msg" rows="2" placeholder="ご確認の上、ご不明な点はお電話ください。" oninput="renderFax()"></textarea></div>
+      <div class="fg">
+        <label>送信先学校を選択</label>
+        <input id="fax-search" placeholder="🔍 学校名で絞込" oninput="renderFaxSchoolBtns()">
+      </div>
+      <div id="fax-school-btns" class="fax-selector"></div>
+      <div class="brow">
+        <button class="btn btn-mint btn-lg" onclick="printFax()">🖨️ 印刷 / FAX送信</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">FAXシートプレビュー</div>
+      <div id="fax-preview" class="fax-preview-wrap">
+
+        <div class="fax-meta-grid" id="fax-meta-grid"></div>
+        <div id="fax-tbl-area"></div>
+        <div class="fax-foot" id="fax-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== 7. SCHEDULE ========== -->
+<div class="sec" id="sec-schedule">
+  <div class="card">
+    <div class="card-hd">全体予定表</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-pool btn-sm" id="sch-btn-school" onclick="switchSchView('school')">🏫 学校軸</button>
+        <button class="btn btn-ghost btn-sm" id="sch-btn-staff" onclick="switchSchView('staff')">👤 スタッフ軸</button>
+      </div>
+      <input id="sch-search" placeholder="🔍 絞込" style="width:180px;padding:5px 9px;font-size:.8rem;border:1.5px solid var(--border);border-radius:6px;background:var(--mist);" oninput="renderSchedule()">
+      <span id="sch-legend" style="font-size:.75rem;color:var(--text3);">配置実行後に表示されます</span>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div id="sch-wrap" style="overflow:auto;max-height:70vh;">
+      <div class="empty-msg" id="sch-empty">④自動配置を実行すると予定表が表示されます</div>
+      <table class="tbl" id="sch-table" style="display:none;font-size:.72rem;white-space:nowrap;"></table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== 7. PRIORITY ========== -->
+<div class="sec" id="sec-priority">
+  <div class="card">
+    <div class="card-hd">優先配置設定</div>
+    <div class="alrt alrt-i">スタッフを特定の学校に優先的に配置します。優先設定がある場合、そのスタッフは出勤可能な日に必ず指定学校に配置されます。</div>
+    <div class="row3 fg">
+      <div>
+        <label>スタッフを選択</label>
+        <select id="pri-staff" style="height:auto;">
+          <option value="">-- スタッフを選択 --</option>
+        </select>
+      </div>
+      <div>
+        <label>優先配置する学校</label>
+        <select id="pri-school" style="height:auto;">
+          <option value="">-- 学校を選択 --</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="btn btn-pool" style="width:100%;" onclick="addPriority()">＋ 優先設定を追加</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd">設定済み優先配置 <span class="bd bd-pool" id="pri-cnt">0件</span></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>スタッフ名</th><th>優先配置校</th><th>説明</th><th></th></tr></thead>
+        <tbody id="pri-tbody"></tbody>
+      </table>
+    </div>
+    <div class="brow">
+      <button class="btn btn-coral btn-sm" onclick="clearPriority()">全削除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DATA ========== -->
+<div class="sec" id="sec-data">
+  <div class="row2">
+    <div class="card">
+      <div class="card-hd">💾 データを保存する</div>
+      <div class="alrt alrt-i">現在のスタッフ・学校・シフト希望・配置結果をすべてJSONファイルに書き出します。次回このファイルを読み込めば続きから作業できます。</div>
+      <div class="fg">
+        <label>保存ファイル名</label>
+        <input id="save-filename" value="shift_data_2026" placeholder="ファイル名（拡張子不要）">
+      </div>
+      <div id="save-summary" class="alrt alrt-w" style="display:none;"></div>
+      <div class="brow">
+        <button class="btn btn-pool btn-lg" onclick="saveData()">📥 JSONファイルに保存</button>
+        <button class="btn btn-mint btn-lg" onclick="saveDataCSV()">📊 スタッフCSVに保存</button>
+        <button class="btn btn-amber btn-lg" onclick="exportExcel()">📗 配置結果をExcel出力</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">📂 データを読み込む</div>
+      <div class="alrt alrt-i">保存したJSONファイルを読み込んで、前回の状態を復元します。</div>
+      <div class="fg">
+        <label>読み込みファイルを選択</label>
+        <input type="file" id="load-file" accept=".json,.csv" style="background:#fff;cursor:pointer;" onchange="onFileSelected(this)">
+      </div>
+      <div id="load-preview" style="display:none;" class="alrt alrt-ok"></div>
+      <div class="brow">
+        <button class="btn btn-pool btn-lg" id="load-btn" onclick="loadData()" disabled style="opacity:.5;">📤 読み込み実行</button>
+        <button class="btn btn-coral btn-sm" onclick="clearAll()">🗑️ 全データ初期化</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">🕐 自動保存（ブラウザ保存）</div>
+    <div class="alrt alrt-i">ブラウザのlocalStorageに自動保存します。同じブラウザ・同じファイルを開けば自動で復元されます。別のPCや別のブラウザには引き継がれません。</div>
+    <div class="row3">
+      <div class="stat-c" id="autosave-stat">
+        <span class="stat-n" id="autosave-size">−</span>
+        <span class="stat-l">保存データサイズ</span>
+      </div>
+      <div class="stat-c">
+        <span class="stat-n" id="autosave-time" style="font-size:.9rem;">−</span>
+        <span class="stat-l">最終保存日時</span>
+      </div>
+      <div class="stat-c">
+        <span class="stat-n" id="autosave-count">−</span>
+        <span class="stat-l">保存件数</span>
+      </div>
+    </div>
+    <div class="brow" style="margin-top:14px;">
+      <button class="btn btn-mint" onclick="autoSave(true)">💾 今すぐブラウザ保存</button>
+      <button class="btn btn-ghost btn-sm" onclick="autoLoad()">🔄 ブラウザから復元</button>
+      <button class="btn btn-coral btn-sm" onclick="clearAutoSave()">ブラウザ保存を削除</button>
+    </div>
+    <div id="autosave-msg" style="margin-top:8px;font-size:.78rem;color:var(--mint);display:none;"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+
+
+<div id="sch-dates-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:flex-start;justify-content:center;padding-top:40px;overflow-y:auto;">
+  <div style="background:#fff;border-radius:14px;padding:20px;width:700px;max-width:96vw;box-shadow:0 12px 40px rgba(0,0,0,.25);margin-bottom:40px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div>
+        <div style="font-size:.95rem;font-weight:700;color:var(--deep);" id="sch-dates-title">実施日・時間管理</div>
+        <div style="font-size:.73rem;color:var(--text3);" id="sch-dates-sub"></div>
+      </div>
+      <button onclick="closeSchDatesModal()" style="margin-left:auto;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text3);">✕</button>
+    </div>
+
+    <!-- カレンダー -->
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:280px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <button onclick="calPrevMonth()" class="btn btn-ghost btn-sm">◀</button>
+          <span id="cal-title" style="flex:1;text-align:center;font-weight:700;color:var(--deep);font-size:.88rem;"></span>
+          <button onclick="calNextMonth()" class="btn btn-ghost btn-sm">▶</button>
+        </div>
+        <table id="cal-table" style="width:100%;border-collapse:collapse;font-size:.8rem;"></table>
+      </div>
+
+      <!-- 右側: 時間選択 + 登録済みリスト -->
+      <div style="flex:1;min-width:260px;">
+        <div style="margin-bottom:10px;">
+          <label style="font-size:.74rem;font-weight:600;color:var(--text2);display:block;margin-bottom:4px;">勤務時間パターン</label>
+          <select id="cal-time-select" style="width:100%;padding:6px 9px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:.82rem;background:var(--mist);">
+            <option value="8:30〜15:30">8:30〜15:30（7h・休1h・実6h）</option>
+            <option value="8:30〜12:30">8:30〜12:30（4h・休なし）</option>
+            <option value="8:00〜14:00">8:00〜14:00（6h・休1h・実5h）</option>
+            <option value="8:00〜13:00">8:00〜13:00（5h・休1h・実4h）</option>
+            <option value="8:15〜15:15">8:15〜15:15（7h・休1h・実6h）</option>
+            <option value="8:15〜14:15">8:15〜14:15（6h・休1h・実5h）</option>
+            <option value="8:15〜13:15">8:15〜13:15（5h・休1h・実4h）</option>
+            <option value="8:15〜12:15">8:15〜12:15（4h・休なし）</option>
+            <option value="8:25〜15:25">8:25〜15:25（7h・休1h・実6h）</option>
+            <option value="8:35〜15:35">8:35〜15:35（7h・休1h・実6h）</option>
+            <option value="9:00〜15:00">9:00〜15:00（6h・休1h・実5h）</option>
+            <option value="9:00〜14:00">9:00〜14:00（5h・休1h・実4h）</option>
+            <option value="9:00〜13:00">9:00〜13:00（4h・休なし）</option>
+            <option value="9:35〜15:35">9:35〜15:35（6h・休1h・実5h）</option>
+            <option value="10:00〜15:00">10:00〜15:00（5h・休1h・実4h）</option>
+            <option value="custom">カスタム入力</option>
+          </select>
+          <input id="cal-time-custom" placeholder="例: 8:45〜14:45" style="display:none;width:100%;padding:6px 9px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:.82rem;background:var(--mist);margin-top:4px;">
+        </div>
+        <div style="font-size:.74rem;font-weight:600;color:var(--text2);margin-bottom:4px;">カレンダーの使い方</div>
+        <div style="font-size:.73rem;color:var(--text3);background:var(--mist);padding:8px;border-radius:6px;line-height:1.7;margin-bottom:10px;">
+          • 日付をクリック → 時間パターンで登録<br>
+          • 登録済み（緑）をクリック → 削除
+        </div>
+
+        <!-- 登録済み件数 -->
+        <div style="font-size:.78rem;font-weight:600;color:var(--deep);margin-bottom:6px;">登録済み実施日 <span id="sch-dates-cnt" class="bd bd-ok">0日</span></div>
+        <div id="sch-dates-list" style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:7px;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn btn-coral btn-sm" onclick="clearSchDates()">全削除</button>
+      <button class="btn btn-pool" onclick="closeSchDatesModal()">完了</button>
+    </div>
+  </div>
+</div>
+
+<div id="days-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:24px;width:340px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+    <div style="font-size:.95rem;font-weight:700;color:var(--deep);margin-bottom:10px;" id="days-modal-title">実施曜日設定</div>
+    <div style="font-size:.76rem;background:var(--foam);color:var(--deep);border-left:3px solid var(--sky);padding:8px 10px;border-radius:0 6px 6px 0;margin-bottom:14px;">この学校が水泳授業を実施する曜日を選択してください。未選択の曜日は配置されません。</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:.9rem;">
+      <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="d-mon"> 月</label>
+      <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="d-tue"> 火</label>
+      <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="d-wed"> 水</label>
+      <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="d-thu"> 木</label>
+      <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="d-fri"> 金</label>
+      <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="d-sat"> 土</label>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-ghost btn-sm" onclick="closeDaysModal()">キャンセル</button>
+      <button class="btn btn-pool" onclick="saveDaysModal()">💾 保存</button>
+    </div>
+  </div>
+</div>
+<div id="hours-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:24px;width:460px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+    <div style="font-size:.95rem;font-weight:700;color:var(--deep);margin-bottom:12px;" id="hours-modal-title">勤務時間設定</div>
+    <div style="font-size:.76rem;background:var(--foam);color:var(--deep);border-left:3px solid var(--sky);padding:8px 10px;border-radius:0 6px 6px 0;margin-bottom:12px;">全曜日同じ場合は「全日」だけ入力。曜日ごとに違う場合は各曜日に入力してください。</div>
+    <table style="width:100%;font-size:.82rem;border-collapse:collapse;">
+      <tr style="background:var(--deep);color:#fff;"><th style="padding:6px 10px;text-align:left;font-weight:500;">曜日</th><th style="padding:6px 10px;text-align:left;font-weight:500;">勤務時間　例: 8:30〜15:30</th></tr>
+      <tr><td style="padding:5px 8px;border-bottom:1px solid var(--border);">全日（共通）</td><td style="padding:3px 6px;border-bottom:1px solid var(--border);"><input id="h-all" placeholder="8:30〜15:30" style="width:100%;padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;font-family:inherit;font-size:.8rem;background:var(--mist);"></td></tr>
+      <tr><td style="padding:5px 8px;border-bottom:1px solid var(--border);">月</td><td style="padding:3px 6px;border-bottom:1px solid var(--border);"><input id="h-mon" placeholder="空欄=全日と同じ" style="width:100%;padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;font-family:inherit;font-size:.8rem;background:var(--mist);"></td></tr>
+      <tr><td style="padding:5px 8px;border-bottom:1px solid var(--border);">火</td><td style="padding:3px 6px;border-bottom:1px solid var(--border);"><input id="h-tue" placeholder="空欄=全日と同じ" style="width:100%;padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;font-family:inherit;font-size:.8rem;background:var(--mist);"></td></tr>
+      <tr><td style="padding:5px 8px;border-bottom:1px solid var(--border);">水</td><td style="padding:3px 6px;border-bottom:1px solid var(--border);"><input id="h-wed" placeholder="空欄=全日と同じ" style="width:100%;padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;font-family:inherit;font-size:.8rem;background:var(--mist);"></td></tr>
+      <tr><td style="padding:5px 8px;border-bottom:1px solid var(--border);">木</td><td style="padding:3px 6px;border-bottom:1px solid var(--border);"><input id="h-thu" placeholder="空欄=全日と同じ" style="width:100%;padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;font-family:inherit;font-size:.8rem;background:var(--mist);"></td></tr>
+      <tr><td style="padding:5px 8px;">金</td><td style="padding:3px 6px;"><input id="h-fri" placeholder="空欄=全日と同じ" style="width:100%;padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;font-family:inherit;font-size:.8rem;background:var(--mist);"></td></tr>
+    </table>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-ghost btn-sm" onclick="closeHoursModal()">キャンセル</button>
+      <button class="btn btn-pool" onclick="saveHoursModal()">💾 保存</button>
+    </div>
+  </div>
+</div>
+<div id="fax-print-target"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+var D = {
+  staff: [],
+  schools: [],
+  dates: [],
+  want: {},      // want[staffIdx(number)] = Set<dateStr>
+  assign: {},    // assign[dateStr][schoolName] = [staffIdx, ...]
+  sentMail: new Set(),
+  selMailIdx: -1,
+  selFaxSchIdx: 0,
+  priorities: []  // [{staffIdx, schoolName}]
+};
+var WD = ['日','月','火','水','木','金','土'];
+var SK = {monitor:'監視員',instructor:'指導員',both:'監視+指導',lifesaving:'救命士'};
+
+// ============================================================
+// 必要人数ルール（グローバル・シンプル）
+// ============================================================
+function isSummer(dateStr) {
+  var md = dateStr.slice(5); // "MM-DD"
+  return md >= '07-19' && md <= '08-31';
+}
+function getReq(school, dateStr) {
+  if (school.type === 'suginami_elem') return isSummer(dateStr) ? 2 : 1;
+  return 2; // chugakko / musashino
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function go(id) {
+  var ids = ['staff','schools','shift','priority','assign','mail','fax','schedule','data'];
+  var tabs = document.querySelectorAll('.nav-tab');
+  for (var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', ids[i]===id);
+  var secs = document.querySelectorAll('.sec');
+  for (var i=0;i<secs.length;i++) secs[i].classList.remove('on');
+  document.getElementById('sec-'+id).classList.add('on');
+  if (id==='assign')   renderAssign();
+  if (id==='mail')     rebuildMailList();
+  if (id==='fax')      { renderFaxSchoolBtns(); renderFax(); }
+  if (id==='priority') renderPriorityTab();
+  if (id==='schedule') renderSchedule();
+  if (id==='data')     updateAutoSaveStat();
+}
+function updateHdr() {
+  document.getElementById('hdr-stat').textContent = 'スタッフ '+D.staff.length+'名 / 学校 '+D.schools.length+'校';
+}
+
+// ============================================================
+// STAFF
+// ============================================================
+function addStaff() {
+  var name=val('s-name'),email=val('s-email'),tel=val('s-tel'),skill=val('s-skill'),note=val('s-note'),shiftType=val('s-shift-type')||'full';
+  if (!name) { alert('氏名を入力してください'); return; }
+  D.staff.push({name:name,email:email,tel:tel,skill:skill,note:note,shiftType:shiftType});
+  renderStaffTbl(); updateHdr(); autoSave(false);
+  ['s-name','s-email','s-tel','s-note'].forEach(function(id){set(id,'');});
+}
+function removeStaff(i) { D.staff.splice(i,1); renderStaffTbl(); updateHdr(); autoSave(false); }
+function clearStaff() { if(confirm('全スタッフを削除しますか？')){ D.staff=[]; renderStaffTbl(); updateHdr(); } }
+function renderStaffTbl() {
+  var q = val('staff-search').toLowerCase();
+  var list = D.staff.map(function(s,i){return {s:s,i:i};}).filter(function(x){return !q||x.s.name.includes(q)||x.s.email.includes(q);});
+  document.getElementById('staff-cnt').textContent = D.staff.length+'名';
+  var tb = document.getElementById('staff-tbody');
+  tb.innerHTML = list.length ? list.map(function(x){
+    var stl={'full':'全日','am':'午前','pm':'午後'};var stBadge=x.s.shiftType&&x.s.shiftType!='full'?'<span class="bd bd-warn" style="margin-left:3px;">'+( stl[x.s.shiftType]||x.s.shiftType)+'</span>':'';
+return '<tr><td>'+(x.i+1)+'</td><td><strong>'+x.s.name+'</strong>'+stBadge+'</td><td style="font-size:.74rem;">'+(x.s.email||'<span class="muted">未登録</span>')+'</td><td><span class="bd bd-ok">'+(SK[x.s.skill]||x.s.skill)+'</span></td><td><button class="btn btn-coral btn-sm" onclick="removeStaff('+x.i+')">削除</button></td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty-msg">該当なし</td></tr>';
+}
+function loadSampleStaff() {
+  if(D.staff.length>0&&!confirm('既存のスタッフデータを上書きします。よろしいですか？'))return;
+  D.staff=[];
+  var data=[{"name": "小野塚 健一郎", "email": "onoduka@keihin-kigyou.co.jp", "tel": "", "skill": "both", "note": ""}, {"name": "辻村 光範", "email": "waltan1025@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "宮川 順子", "email": "junko.miyakawa1958624@docomo.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "高柳 賢太", "email": "tgamak-wxw_gamaken407@docomo.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "友井 千佳世", "email": "tika0like0823@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "小泉 愛 さま", "email": "aiaiai_0824@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "山田 智行", "email": "type-3700.since_1991.3.19@ezweb.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "小山 智恵子", "email": "ecochie3588@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "川出 了", "email": "macciy@gb4.so-net.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "望月 善成", "email": "ebarinlovelove1220@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "浅野 恵子", "email": "goodjobkeiko6@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "松原 陵", "email": "nonewyorkimonlydreamin@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "倉重 ちほ", "email": "porno_sss@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "山中 雄介", "email": "bad666brains@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中谷 泰浩", "email": "southernall873@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "石上 美沙", "email": "smisap21@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "三浦 佳澄", "email": "iloveu-yskcrew.ksm@ezweb.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "伊藤 亮", "email": "frandle.hideyoshi@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "佐藤 麻那 旧姓 菅谷", "email": "manadian.c@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "福岡 進", "email": "swimmer19771204@au.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "石塚 大聖", "email": "ishizuka.ms@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "勝見 駿平", "email": "pe-moth@i.softbank.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "須藤 柊吾", "email": "shugo0116@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "戸田 陽奈子", "email": "gghinako.rachmaninov0401@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "大越 雄仁", "email": "naghit.yuji.love@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "山田 佐保", "email": "chabobon0829@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "鈴木 らな", "email": "shyshy_tomo@yahoo.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "憲 都詩", "email": "deal505050@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "伏見 柑南", "email": "fufufu92439@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "白須 遥", "email": "shimakenharu1015@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "小阪 悠太", "email": "kosayuu1812@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "上中 陸翔", "email": "kami.riku.11@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "土屋 賢祐", "email": "cawyx69861@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "坂田 拓斗", "email": "tempest_8zero@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "込山 美奈", "email": "37mina0617@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "塚田 隼也", "email": "t.shunya.1@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "浜井 香苗", "email": "hamaikanae@hotmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "千葉 卓哉", "email": "chibatakugm@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "篠塚 悠", "email": "y-shino2004leon0804@ezweb.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "菊池 友美", "email": "pvgad@svk.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "鈴木 晴貴", "email": "haruki130321@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "加藤 環", "email": "tama0905ki@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "藤澤 好輔", "email": "kosuke1026a@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "井手 勇樹", "email": "i.yuuki0126@i.softbank.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "笠原 大夢", "email": "daimu.kasahara@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "石井 海都", "email": "zhongtianshuu322@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "遠藤 凱也", "email": "kaiyaicloud88@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "吉田 都", "email": "colcmia@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "林 瑠唯", "email": "ruru.br.1717@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "有賀 恭太朗", "email": "arikyon0129@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "入江優佑", "email": "yuu.co_jp@ruri.waseda.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "小川 侑大", "email": "ujimatcha39@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "鷹野 天音", "email": "taka.ama.117@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "菅 悠輔", "email": "yusuke.suga0215@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "松山 泉咲", "email": "im.ultim27@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "小川 穂里", "email": "minoko.llllll.2003.10.20@docomo.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "岡田 響輝", "email": "hugutakun5@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "長橋 舞", "email": "mai.n_choco@ruri.waseda.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "賀川 悠大", "email": "yudai@pgmarket.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "八木 義仁", "email": "yoshihito715@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "古田 礼奈", "email": "frt.716@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "松島 蓉子", "email": "k23f1031@cis.twcu.ac.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "新谷 結", "email": "yuikiki624@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "倉田 来実", "email": "kurumiruku0424@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "大内 雄介", "email": "yusuke0325o@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "矢尾板 ナディア 葵", "email": "nadiaqazitokyo@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中園 碧", "email": "midoland6120@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "杉本 駿", "email": "shun.keon@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "綿引 涼香", "email": "cotton1006@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "荒井 唯羅", "email": "aydesuyo@softbank.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "原 そよの", "email": "fuku.h.1226@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "新田 琉晟", "email": "ryuryu120@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中村 明日香", "email": "asknkmr.snoopy08@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "三宅 隼誠", "email": "junseimiyake@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "高橋 菜摘", "email": "a.tlr.0626@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "小谷 大介", "email": "dash55t@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "岡本 浩", "email": "chinami-19920522vv@au.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "椿 左京", "email": "2123177z@g.hit-u.ac.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "青柳 治奈", "email": "arenka678@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "加藤 寛樹", "email": "coq.kato.gallus@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "小椋 一輝", "email": "k.ogu221@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "長南 笑美子", "email": "usamama8123@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中原皐陽", "email": "bmw318i02180120@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "市川 颯太", "email": "sotanov28@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "谷部 史和", "email": "fumi.shugo@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中田 大翔", "email": "hirotonakata39@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "山本 貴月", "email": "tatayama0909@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "塚田 善紀", "email": "mijumaru6466@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "近藤 優成", "email": "kevin20030913@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "瀬戸 健斗", "email": "setokent0908@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "高島 晃斗", "email": "akt0901@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "森川 益義", "email": "mm78810405@jcom.zaq.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "木村 康輔", "email": "kimuratoukeidai@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "植田 豪", "email": "uedago3@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "原 誠司", "email": "dj.hilife.cafe@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "岡本 彩音", "email": "okaaya19@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "塩田 みのり", "email": "shiosan5@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "菅原 来海", "email": "roomy.251@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "馬場 康介", "email": "kosuke.b.22@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "瀬戸唯華", "email": "laihuweihua@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "八木 綾子", "email": "ayakoyagi927@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中村 一成", "email": "bmw318i02180120@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "安藤 龍生", "email": "ryuhl1268@moegi.waseda.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "眞鍋圭史郎", "email": "mnbkshr1022@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "佐藤 優丞", "email": "ys11.d7@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "佐々木 夏美", "email": "mitsuna723723@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "中野 萌", "email": "hajime040582@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "丸川 有子", "email": "sea.you.y@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "山内孝太", "email": "2001ky@fuji.waseda.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "安斉 諒真", "email": "ryoma.an@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "高田 美波", "email": "nami.nami.na1126@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "堀内 龍之介", "email": "horiuchi.ryunosuke@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "伊藤 陽登", "email": "ponpon05110@docomo.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "東瀬 駿", "email": "toshun221@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "山田耕人", "email": "yamadakouto0601@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "岡田 悠希", "email": "yuki.okada1234@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "今西 貴哉", "email": "a03132065@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中田 才樹", "email": "newsingle0204@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "谷本 栞乃", "email": "mentamu424@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "太田 壮祐", "email": "neyaneya@protonmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "原 康介", "email": "8rakosuke137@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "久留泉樹", "email": "25kn001c@rikkyo.ac.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "樋口 卓也", "email": "nogiog3@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "武仲 里咲", "email": "yoto5mr2@yahoo.co.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "高橋 恒光", "email": "kumagappa3@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "森 慶太郎", "email": "mori.keitaro347234@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "西山 シアト", "email": "shiatonishiyama@akane.waseda.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "酒井 忠喜", "email": "sukehiro01190502@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "中村勇", "email": "hanekawamayumiz@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "戸澤 優", "email": "yu_chin.11@docomo.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "谷村 俊和", "email": "20190306.ku@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "椎橋 俊介", "email": "mnicnt2x@i.softbank.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "田中 順子", "email": "jut1995wildboar@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "高木 孝嘉", "email": "takatyann.0526@docomo.ne.jp", "tel": "", "skill": "monitor", "note": ""}, {"name": "藤田 大輝", "email": "herokop@icloud.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "濱田恭輔", "email": "gonhu0927@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "菊地 満雄", "email": "kikmi320@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "山下一吹", "email": "ibukiyamashitakame@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "森 優人", "email": "yuto.0305.soccer@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "桝本歩希", "email": "ayuki63@au.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "羽賀 優都", "email": "yutohaga252545@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "和田 汐美", "email": "42ois.sio24@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "川村健斗", "email": "naokn1224@gmail.com", "tel": "", "skill": "monitor", "note": ""}, {"name": "高石 萩", "email": "takahagi1120@gmail.com", "tel": "", "skill": "monitor", "note": ""}];
+  data.forEach(function(s){D.staff.push(s);});
+  renderStaffTbl(); updateHdr(); autoSave(false);
+}
+
+// ============================================================
+// SCHOOLS
+// ============================================================
+function addSchool() {
+  var name=val('sch-name'),contact=val('sch-contact'),fax=val('sch-fax'),email=val('sch-email'),req=parseInt(val('sch-req'))||1,note=val('sch-note'),hours=val('sch-hours');
+  if (!name) { alert('学校名を入力してください'); return; }
+  D.schools.push({name:name,contact:contact,fax:fax,email:email,req:req,note:note,type:'suginami_elem',hours:hours});
+  renderSchoolTbl(); updateHdr(); autoSave(false);
+  ['sch-name','sch-contact','sch-fax','sch-email','sch-note'].forEach(function(id){set(id,'');});
+}
+function removeSchool(i) { D.schools.splice(i,1); renderSchoolTbl(); updateHdr(); autoSave(false); }
+function clearSchools() { if(confirm('全学校を削除しますか？')){ D.schools=[]; renderSchoolTbl(); updateHdr(); } }
+function renderSchoolTbl() {
+  var q = val('school-search').toLowerCase();
+  var list = D.schools.map(function(s,i){return {s:s,i:i};}).filter(function(x){return !q||x.s.name.includes(q);});
+  document.getElementById('school-cnt').textContent = D.schools.length+'校';
+  var tb = document.getElementById('school-tbody');
+  tb.innerHTML = list.length ? list.map(function(x){
+    var reqLabel = x.s.type==='suginami_elem'?'通常1/夏2':(x.s.req+'名');
+    var hobj = x.s.hours||{};
+    var hkeys = Object.keys(hobj);
+    var hDisp = hkeys.length===0?'未設定': hkeys.length===1&&hkeys[0]==='全日'? hobj['全日']: hkeys.map(function(k){return k+':'+hobj[k];}).join(' ');
+    var WDN2=['日','月','火','水','木','金','土'];
+    var dArr = x.s.days&&x.s.days.length>0 ? x.s.days : [1,2,3,4,5];
+    var dDisp = dArr.map(function(d){return WDN2[d];}).join('・');
+    var datesCnt = x.s.scheduledDates ? x.s.scheduledDates.length : 0;
+    var datesBadge = datesCnt > 0 ? '<span class="bd bd-ok" style="font-size:.65rem;margin-left:3px;">'+datesCnt+'日</span>' : '';
+    return '<tr><td>'+(x.i+1)+'</td><td><strong>'+x.s.name+'</strong>'+datesBadge+'</td><td style="font-size:.74rem;">'+(x.s.fax||'−')+'</td><td><span class="bd bd-warn">'+reqLabel+'</span></td><td style="font-size:.72rem;color:var(--text2);">'+dDisp+'</td><td style="font-size:.72rem;color:var(--text2);">'+hDisp+'</td><td><button class="btn btn-ghost btn-sm" onclick="openSchDatesModal('+x.i+')" style="margin-right:3px;" title="実施日管理">📋</button><button class="btn btn-pool btn-sm" onclick="editSchoolDays('+x.i+')" style="margin-right:3px;" title="実施曜日">📅</button><button class="btn btn-mint btn-sm" onclick="editSchoolHours('+x.i+')" style="margin-right:3px;" title="勤務時間">⏱</button><button class="btn btn-coral btn-sm" onclick="removeSchool('+x.i+')">削除</button></td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty-msg">該当なし</td></tr>';
+}
+function loadSampleSchools() {
+  if(D.schools.length>0&&!confirm('既存の学校データを上書きします。よろしいですか？'))return;
+  D.schools=[];
+  var data=[{"name":"杉並第一小学校","contact":"小島昭博・杉田 英昭 様","fax":"03-3338-5639","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"杉並第三小学校","contact":"久野 浩誉 様","fax":"03-3314-1449","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"杉並第六小学校","contact":"三上 隆 様","fax":"033314-7981","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"杉並第七小学校","contact":"半田勝 様","fax":"03-3393-7536","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"杉並第九小学校","contact":"蕎麦田 佳子 様","fax":"03-3390-2791","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"東田小学校","contact":"太田垣泰子 様","fax":"03-3313-6519","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"馬橋小学校","contact":"志賀健人 様","fax":"03-3310-2706","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"桃井第一小学校","contact":"佐藤 祐三 様","fax":"03-3390-1571","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"桃井第三小学校","contact":"榎本邦康 様","fax":"03-3399-5386","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"桃井第四小学校","contact":"町出絵光 様","fax":"03-3390-4917","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"桃井第五小学校","contact":"光田 由佳 様","fax":"03-3390-0299","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"四宮小学校","contact":"浅野 菜穂子 様","fax":"03-3390-4048","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"井荻小学校","contact":"佐々木克典 様","fax":"03-3390-4829","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"沓掛小学校","contact":"竹島弘貴 様","fax":"03-3390-2754","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"浜田山小学校","contact":"中村 恵美 様","fax":"03-3313-6795","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"和田小学校","contact":"石原 江美 様","fax":"03-5340-2953","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"八成小学校","contact":"楯幸男 様","fax":"03-3399-4734","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"松庵小学校","contact":"鈴木 利子 様","fax":"03-3247-9128","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"三谷小学校","contact":"菅野 至 様","fax":"03-3390-0271","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"天沼小学校","contact":"中島寛人 様","fax":"03-3393-7561","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"高円寺学園小学校","contact":"岡崎 英華 ・小田嶋聡子 様","fax":"03-3389-8297","email":"","req":1,"type":"suginami_elem","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"高円寺学園中学校","contact":"村山忠久 様","fax":"03-3389-8297","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"松渓中学校","contact":"田崎秀雄 様","fax":"03-3393-7538","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"高南中学校","contact":"持田肇 様","fax":"03-3313-5194","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"杉森中学校","contact":"濱田真美 様","fax":"03-3310-1540","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"阿佐ヶ谷中学校","contact":"黒崎 良雄 様","fax":"03-3314-3572","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"東田中学校","contact":"矢田義教 様","fax":"03-3313-4704","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"天沼中学校","contact":"黒澤 直兄 様","fax":"03-3390-2169","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"東原中学校","contact":"沼田 茂雄 様","fax":"03-3390-3588","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"中瀬中学校","contact":"関根陽一 様","fax":"03-3399-5119","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"井荻中学校","contact":"黒崎良雄 様","fax":"03-3399-0854","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"井草中学校","contact":"大木 まゆみ 様","fax":"03-3390-5571","email":"","req":2,"type":"chugakko","hours":{"全日":"8:30〜15:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市第一小学校","contact":"米倉 様","fax":"0422-23-0394","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市第二小学校","contact":"藤間 様","fax":"0422-55-5027","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市第五小学校","contact":"水崎 様","fax":"0422-55-5036","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市境南小学校","contact":"樋口 様","fax":"0422-32-1943","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市本宿小学校","contact":"原田 様","fax":"0422-21-7692","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市千川小学校","contact":"雨宮 様","fax":"0422-55-5039","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市第三小学校","contact":"筧田 様","fax":"0422-43-9481","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市第四小学校","contact":"本橋 様","fax":"0422-22-7022","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市大野田小学校","contact":"小泉 様","fax":"0422-53-8634","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市井之頭小学校","contact":"大澤 様","fax":"0422-55-5049","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市関前南小学校","contact":"中瀬 様","fax":"0422-55-5097","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"武蔵野市桜野小学校","contact":"山口 様","fax":"0422-55-5071","email":"","req":2,"type":"musashino","hours":{"全日":"8:30〜12:30"},"days":[1,2,3,4,5]},{"name":"品川翔英幼稚園・小学校","contact":"大林 様","fax":"03-3777-0199","email":"","req":3,"type":"other","note":"通年プール","hours":{"全日":"12:00〜17:00"},"days":[1,3],"scheduledDates":[],"scheduledHours":{}}];
+  data.forEach(function(s){D.schools.push(s);});
+  renderSchoolTbl(); updateHdr(); autoSave(false);
+}
+
+// ============================================================
+// SHIFT
+// ============================================================
+function buildShift() {
+  if (!D.staff.length) { alert('スタッフを登録してください'); return; }
+  var start=val('p-start'), end=val('p-end');
+  if (!start||!end) { alert('期間を設定してください'); return; }
+  var selDays=Array.from(document.getElementById('p-days').selectedOptions).map(function(o){return parseInt(o.value);});
+  D.dates=[];
+  var cur=new Date(start+'T00:00'), endD=new Date(end+'T00:00');
+  while(cur<=endD){
+    var dow=cur.getDay()||7;
+    // toISOStringはUTC基準で1日ズレるためローカル日付を使う
+    var y=cur.getFullYear();
+    var m=String(cur.getMonth()+1).padStart(2,'0');
+    var dd=String(cur.getDate()).padStart(2,'0');
+    var dateStr=y+'-'+m+'-'+dd;
+    if(selDays.includes(dow)) D.dates.push(dateStr);
+    cur.setDate(cur.getDate()+1);
+  }
+  if(!D.dates.length){alert('該当日程がありません');return;}
+  // want を数値キーで初期化
+  D.want={};
+  for(var i=0;i<D.staff.length;i++) D.want[i]=new Set();
+  document.getElementById('shift-info').textContent=D.dates.length+'日程 × '+D.staff.length+'名';
+  buildSgTable();
+  document.getElementById('shift-card').style.display='';
+}
+function buildSgTable(){
+  var html='<table class="sg" id="sg-tbl"><thead><tr><th class="pin">スタッフ名</th>';
+  D.dates.forEach(function(d){
+    var dt=new Date(d+'T00:00');
+    html+='<th>'+d.slice(5).replace('-','/')+'<br>'+WD[dt.getDay()]+'</th>';
+  });
+  html+='<th>合計</th></tr></thead><tbody>';
+  D.staff.forEach(function(s,si){
+    var cnt=D.want[si]?D.want[si].size:0;
+    html+='<tr id="sr-'+si+'"><td class="pin-cell" onclick="toggleRow('+si+')" title="クリックで全選択/解除">👤 '+s.name+'</td>';
+    D.dates.forEach(function(d){
+      var chk=D.want[si]&&D.want[si].has(d);
+      html+='<td id="sc-'+si+'-'+d+'" class="'+(chk?'want':'')+'"><input type="checkbox" '+(chk?'checked ':'')+'onchange="toggleWant('+si+',\''+d+'\',this.checked)"></td>';
+    });
+    html+='<td id="sc-cnt-'+si+'" class="bd bd-pool" style="min-width:36px;font-weight:700;">'+cnt+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('sg-inner').innerHTML=html;
+}
+function toggleWant(si,d,checked){
+  if(!D.want[si]) D.want[si]=new Set();
+  checked?D.want[si].add(d):D.want[si].delete(d);
+  var td=document.getElementById('sc-'+si+'-'+d);
+  if(td) td.className=checked?'want':'';
+  var cnt=document.getElementById('sc-cnt-'+si);
+  if(cnt) cnt.textContent=D.want[si].size;
+  clearTimeout(window._wantTimer);
+  window._wantTimer=setTimeout(function(){autoSave(false);},1500);
+}
+function toggleRow(si){
+  if(!D.want[si]) D.want[si]=new Set();
+  var all=D.dates.every(function(d){return D.want[si].has(d);});
+  D.dates.forEach(function(d){
+    if(all) D.want[si].delete(d); else D.want[si].add(d);
+    var td=document.getElementById('sc-'+si+'-'+d);
+    if(td){td.className=all?'':'want';var cb=td.querySelector('input');if(cb)cb.checked=!all;}
+  });
+  var cnt=document.getElementById('sc-cnt-'+si);
+  if(cnt) cnt.textContent=D.want[si].size;
+}
+function allCheck(){for(var si=0;si<D.staff.length;si++){D.dates.forEach(function(d){toggleWant(si,d,true);});}}
+function allUncheck(){for(var si=0;si<D.staff.length;si++){D.dates.forEach(function(d){toggleWant(si,d,false);});}}
+function saveShifts(){ autoSave(false); alert('✅ シフト希望を保存しました！'); go('assign'); }
+
+// ============================================================
+// AUTO ASSIGN（完全版）
+// ============================================================
+function autoAssignAll() {
+  if(!D.staff.length||!D.schools.length){alert('スタッフと学校を登録してください');return;}
+  if(!D.dates.length){alert('シフト希望を先に入力してください');return;}
+
+  D.assign={};
+  var maxA=parseInt(val('a-max'))||30;
+  var loadCnt=new Array(D.staff.length).fill(0);
+  var prog=document.getElementById('a-progress');
+  var progFill=document.getElementById('a-prog-fill');
+  prog.style.display='';
+  var di=0;
+
+  function processNext(){
+    if(di>=D.dates.length){
+      prog.style.display='none';
+      renderAssign(); renderLoadTbl(loadCnt); showAStats(loadCnt);
+      rebuildMailList(); renderSchedule(); autoSave(false);
+      return;
+    }
+    var d=D.dates[di];
+    D.assign[d]={};
+
+    // ① 出勤可・上限未達のスタッフをloadCnt昇順で取得
+    var available=[];
+    for(var i=0;i<D.staff.length;i++){
+      if(D.want[i] && D.want[i].has(d) && loadCnt[i]<maxA) available.push(i);
+    }
+    available.sort(function(a,b){return loadCnt[a]-loadCnt[b];});
+
+    // ② 1日に同じ人を複数校に入れないためのSet
+    var usedToday=new Set();
+
+    // この日の曜日（0=日,1=月,...6=土）
+    var thisDow = new Date(d+'T00:00').getDay();
+
+    // ③ 優先配置を先に確定する
+    // priorities: [{staffIdx, schoolName}]
+    var priAssign = {}; // schoolName -> [staffIdx]
+    if(D.priorities && D.priorities.length > 0){
+      for(var pi2=0;pi2<D.priorities.length;pi2++){
+        var pr=D.priorities[pi2];
+        var sIdx=pr.staffIdx;
+        // 出勤可・上限未達・まだ今日使っていない
+        if(available.indexOf(sIdx)>=0 && !usedToday.has(sIdx)){
+          if(!priAssign[pr.schoolName]) priAssign[pr.schoolName]=[];
+          // 1学校につき必要人数まで
+          var schObj=null;
+          for(var sx=0;sx<D.schools.length;sx++){if(D.schools[sx].name===pr.schoolName){schObj=D.schools[sx];break;}}
+          if(schObj){
+            var preq=getReq(schObj,d);
+            if(priAssign[pr.schoolName].length < preq){
+              priAssign[pr.schoolName].push(sIdx);
+              usedToday.add(sIdx);
+              loadCnt[sIdx]++;
+            }
+          }
+        }
+      }
+    }
+
+    // ④ 通常配置（優先配置で埋まった枠を除いて残りを配置）
+    for(var si=0;si<D.schools.length;si++){
+      var sch=D.schools[si];
+      // 実施日チェック
+      // scheduledDatesが1件以上登録されている学校のみ配置対象
+      // 未登録の学校はその日の配置なし（「実施なし」）
+      if(!sch.scheduledDates || sch.scheduledDates.length === 0){
+        D.assign[d][sch.name] = [];
+        continue;
+      }
+      if(sch.scheduledDates.indexOf(d) < 0){
+        D.assign[d][sch.name] = [];
+        continue;
+      }
+      var req=getReq(sch,d);
+      var alreadyPicked=priAssign[sch.name]||[];
+      var remaining=req-alreadyPicked.length;
+      var filled=[].concat(alreadyPicked);
+      if(remaining>0){
+        var cands=[];
+        for(var ci=0;ci<available.length;ci++){
+          if(!usedToday.has(available[ci])) cands.push(available[ci]);
+        }
+        var extra=cands.slice(0,remaining);
+        for(var pi=0;pi<extra.length;pi++){
+          filled.push(extra[pi]);
+          usedToday.add(extra[pi]);
+          loadCnt[extra[pi]]++;
+        }
+      }
+      D.assign[d][sch.name]=filled;
+    }
+    di++;
+    progFill.style.width=(di/D.dates.length*100)+'%';
+    setTimeout(processNext,0);
+  }
+  processNext();
+}
+
+function showAStats(lc){
+  var total=0,filled=0,short=0,days=Object.keys(D.assign).length;
+  var dates=Object.keys(D.assign);
+  for(var di=0;di<dates.length;di++){
+    var d=dates[di];
+    for(var si=0;si<D.schools.length;si++){
+      var sch=D.schools[si];
+      var req=getReq(sch,d);
+      var got=(D.assign[d][sch.name]||[]).length;
+      total+=req; filled+=Math.min(req,got); if(got<req)short++;
+    }
+  }
+  var st=document.getElementById('a-stats');
+  st.style.display='flex';
+  st.innerHTML='<div class="stat-c"><span class="stat-n">'+days+'</span><span class="stat-l">配置日数</span></div>'+
+    '<div class="stat-c"><span class="stat-n">'+D.schools.length+'</span><span class="stat-l">学校数</span></div>'+
+    '<div class="stat-c"><span class="stat-n">'+filled+'</span><span class="stat-l">充足枠</span></div>'+
+    '<div class="stat-c"><span class="stat-n">'+(total-filled)+'</span><span class="stat-l">不足枠</span></div>'+
+    '<div class="stat-c"><span class="stat-n" style="color:'+(short>0?'var(--coral)':'var(--mint)')+';">'+short+'</span><span class="stat-l">不足日程数</span></div>';
+}
+
+function renderAssign(){
+  var q=val('asgn-search').toLowerCase();
+  var wrap=document.getElementById('assign-result');
+  var dates=Object.keys(D.assign).sort().filter(function(d){
+    return !q||d.includes(q)||D.schools.some(function(s){return s.name.includes(q)&&D.assign[d][s.name];});
+  });
+  if(!dates.length){wrap.innerHTML='<div class="empty-msg">配置データがありません</div>';return;}
+  var html='<div class="asgn-grid">';
+  dates.forEach(function(d){
+    html+='<div class="asgn-card"><div class="asgn-date">📅 '+d+'（'+WD[new Date(d+'T00:00').getDay()]+'）</div>';
+    D.schools.forEach(function(sch){
+      if(q && !d.includes(q) && !sch.name.includes(q)) return;
+      // 実施日判定
+      var isSchDay2 = sch.scheduledDates && sch.scheduledDates.length > 0
+        ? sch.scheduledDates.indexOf(d) >= 0
+        : false;
+      var req=isSchDay2?getReq(sch,d):0;
+      var got=(D.assign[d]&&D.assign[d][sch.name])||[];
+      var ok=!isSchDay2||(got.length>=req);
+      var bg=(!isSchDay2||ok)?'':'background:#fff0f0;border-radius:4px;padding:2px 4px;margin-bottom:2px;';
+      var names=!isSchDay2
+        ?'<span style="color:var(--text3);">−</span>'
+        :got.length
+          ?got.map(function(i){if(!D.staff[i])return '?';var st=D.staff[i];var tag=st.shiftType&&st.shiftType!='full'?'<span style="font-size:.65rem;background:#fff3d0;color:#8a6000;border-radius:3px;padding:0 3px;margin-left:2px;">'+(SHIFT_TYPE_LABEL[st.shiftType]||st.shiftType)+'</span>':'';return st.name+tag;}).join('・')
+          :'<span style="color:var(--coral);font-weight:700;">⚠ 欠員</span>';
+      var hoursStr=isSchDay2?getHoursForDay(sch,d):'';
+      html+='<div class="asgn-row" style="'+bg+'"><span class="asgn-sch">'+sch.name+'</span><span class="bd '+(ok?'bd-ok':'bd-ng')+'" style="font-size:.68rem;">'+got.length+'/'+req+'</span><span class="asgn-names">'+names+'</span></div>';
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  wrap.innerHTML=html;
+}
+
+function renderLoadTbl(lc){
+  var max=Math.max.apply(null,lc.concat([1]));
+  var rows=D.staff.map(function(s,i){return {name:s.name,n:lc[i]||0};}).sort(function(a,b){return b.n-a.n;});
+  document.getElementById('load-tbody').innerHTML=rows.map(function(r){
+    var pct=Math.round(r.n/max*100);
+    return '<tr><td>'+r.name+'</td><td>'+r.n+'回</td><td style="min-width:110px;"><div class="load-bar-bg"><div class="load-bar" style="width:'+pct+'%"></div></div></td></tr>';
+  }).join('');
+}
+
+// ============================================================
+// MAIL
+// ============================================================
+var mailCache={};
+function rebuildMailList(){
+  var type=val('m-type');
+  mailCache={};D.selMailIdx=-1;
+  var isSchool=(type==='school');
+  var targets=isSchool?D.schools:D.staff;
+  document.getElementById('mail-list-title').textContent=isSchool?'学校一覧':'スタッフ一覧';
+  document.getElementById('mail-list-cnt').textContent=targets.length+'件';
+  filterMailList(); updateMailStats();
+}
+function filterMailList(){
+  var type=val('m-type'),q=val('mail-search').toLowerCase();
+  var isSchool=(type==='school');
+  var targets=isSchool?D.schools:D.staff;
+  var list=targets.map(function(t,i){return {t:t,i:i};}).filter(function(x){return !q||x.t.name.includes(q);});
+  var inner=document.getElementById('mail-list-inner');
+  if(!list.length){inner.innerHTML='<div class="empty-msg">該当なし</div>';return;}
+  inner.innerHTML=list.map(function(x){
+    var isSent=D.sentMail.has(type+'-'+x.i);
+    return '<div class="mail-item '+(D.selMailIdx===x.i?'sel':'')+'" onclick="selMail('+x.i+')">'+'<div><div class="mail-item-name">'+x.t.name+'</div><div class="mail-item-sub">'+(x.t.email||'メール未登録')+'</div></div>'+'<div class="mail-item-status '+(isSent?'sent':'ready')+'"></div></div>';
+  }).join('');
+  if(D.selMailIdx===-1&&list.length>0) selMail(list[0].i);
+}
+function selMail(i){D.selMailIdx=i;refreshMailBody();filterMailList();updateMailProgress();}
+function refreshMailBody(){
+  var type=val('m-type'), i=D.selMailIdx;
+  var person=val('m-person') || '小野塚';
+  var extra=val('m-extra');
+  var subject='', body='', toEmail='', toName='';
+  var isSchool=(type==='school');
+
+  // スタッフが選択されている場合は実データ、未選択はサンプル表示
+  var s = (i>=0 && !isSchool && D.staff[i]) ? D.staff[i] : null;
+  var nameStr = s ? (s.name+' さま') : '〇〇 さま';
+  if(s){ toEmail=s.email||''; toName=s.name; }
+
+  // 配置日程を収集（スタッフ選択済みの場合のみ）
+  var myLines=[];
+  if(s){
+    Object.keys(D.assign).sort().forEach(function(d){
+      Object.keys(D.assign[d]||{}).forEach(function(schName){
+        if((D.assign[d][schName]||[]).indexOf(i)<0) return;
+        var dt=new Date(d+'T00:00');
+        var WDJ=['日','月','火','水','木','金','土'];
+        var md=(dt.getMonth()+1)+'月'+dt.getDate()+'日（'+WDJ[dt.getDay()]+'）';
+        var schObj=null;
+        for(var si2=0;si2<D.schools.length;si2++){if(D.schools[si2].name===schName){schObj=D.schools[si2];break;}}
+        var hours=schObj?getHoursForDay(schObj,d):'';
+        var area=(schObj&&schObj.type==='musashino')?'武蔵野市':'杉並区';
+        myLines.push(md+' '+area+' '+schName+(hours?'　'+hours:''));
+      });
+    });
+  }
+  // 配置データがない場合はサンプル行を表示
+  var sampleLines=[
+    '〇月〇日（〇）杉並区　〇〇学校　9：35～15：35',
+    '〇月〇日（〇）杉並区　〇〇学校　8：30～15：30',
+    '〇月〇日（〇）武蔵野市　〇〇学校　8：30～12：30'
+  ];
+  var dispLines = myLines.length ? myLines : sampleLines;
+
+  if(type==='kinnmu'){
+    subject='【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務依頼';
+    var p=[nameStr,'','京浜企業㈱ '+person+'です','勤務依頼送付します。','確認後返信お願いします。',''];
+    dispLines.forEach(function(l){p.push(l);});
+    p.push('');p.push('以後、調整中です。');p.push('宜しくお願いします。');
+    if(extra){p.push('');p.push(extra);}
+    body=p.join('\n');
+
+  }else if(type==='tsuika'){
+    subject='【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務【追加】連絡';
+    var p2=[nameStr,'京浜企業㈱ '+person+'です。','','欠員が出ました。','勤務【追加】連絡です。',''];
+    dispLines.slice(0,2).forEach(function(l){p2.push(l);p2.push('勤務追加');p2.push('');});
+    p2.push('確認後返信お願いします。');
+    if(extra){p2.push('');p2.push(extra);}
+    body=p2.join('\n');
+
+  }else if(type==='henkou'){
+    subject='【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務【変更】連絡';
+    var d1=dispLines[0]||'〇月〇日（〇）杉並区　〇〇学校　9：35～15：35';
+    var d2=dispLines[1]||'〇月〇日（〇）杉並区　〇〇学校　8：35～15：35';
+    var p3=[nameStr,'京浜企業㈱ '+person+'です。','学校から連絡がありました。','勤務【変更・追加】連絡です。',''];
+    p3.push(d1);p3.push('を');p3.push(d2);
+    p3.push('');p3.push('ご対応お願いします。');p3.push('確認後返信お願いします。');p3.push('上記以外は変更ありません。');
+    if(extra){p3.push('');p3.push(extra);}
+    body=p3.join('\n');
+
+  }else if(type==='cancel'){
+    subject='【要確認・返信】杉並、武蔵野　学校水泳指導補助　勤務【キャンセル】連絡';
+    var p4=[nameStr,'京浜企業㈱'+person+'です。','','学校より連絡がありました。','勤務【キャンセル】連絡です。',''];
+    dispLines.slice(0,1).forEach(function(l){p4.push(l);p4.push('全日キャンセル　4時間　100％給与対象');p4.push('');});
+    p4.push('ご対応お願いします。');p4.push('確認後返信お願いします。');p4.push('');p4.push('上記以外は変更ありません。');
+    if(extra){p4.push('');p4.push(extra);}
+    body=p4.join('\n');
+
+  }else if(type==='kakunin'){
+    subject='【要確認】杉並・武蔵野　水泳指導補助　出勤確認表送付依頼';
+    // 配置学校を取得
+    var schNames=[];
+    if(s){
+      Object.keys(D.assign).sort().forEach(function(d){
+        Object.keys(D.assign[d]||{}).forEach(function(schName){
+          if((D.assign[d][schName]||[]).indexOf(i)>=0 && schNames.indexOf(schName)<0) schNames.push(schName);
+        });
+      });
+    }
+    var schLine = schNames.length ? schNames.map(function(n){
+      var schObj=null;for(var si2=0;si2<D.schools.length;si2++){if(D.schools[si2].name===n){schObj=D.schools[si2];break;}}
+      var area=(schObj&&schObj.type==='musashino')?'武蔵野市':'杉並区';
+      return area+'　'+n;
+    }).join('・') : '杉並区　〇〇学校';
+    var p5=[nameStr,'京浜企業㈱　'+person+'です。','','表題の件、出勤確認簿の郵送依頼です',''+schLine+'　は','〇月〇日で〇月終了です。','','派遣ケースの中にある出勤確認簿','〇〇　様の分と他に〇人分（〇〇、〇〇、〇〇）計〇枚を','副校長先生もしくは担当の先生の印を確認し','※なければ印を押してもらってください。','','派遣用のファイルの中にある封筒１枚を使用し送付してください。','重さ超過になっても大丈夫です。全て１枚の封筒に入れてください','同日の一緒に勤務する方にも同じ内容のメールを送信しています。','投函後ご連絡いただけると幸いです。','お手数ですがよろしくお願いします。'];
+    if(extra){p5.push('');p5.push(extra);}
+    body=p5.join('\n');
+
+  }else if(type==='school' && i>=0 && D.schools[i]){
+    var sc=D.schools[i]; toEmail=sc.email||''; toName=sc.name;
+    var scLines=[];
+    Object.keys(D.assign).sort().forEach(function(d){
+      if(!D.assign[d]||!D.assign[d][sc.name]) return;
+      var dt2=new Date(d+'T00:00');
+      var WDJ3=['日','月','火','水','木','金','土'];
+      var md3=(dt2.getMonth()+1)+'月'+dt2.getDate()+'日（'+WDJ3[dt2.getDay()]+'）';
+      var names=D.assign[d][sc.name].map(function(si){return D.staff[si]?D.staff[si].name:'?';});
+      var hours2=getHoursForDay(sc,d);
+      scLines.push(md3+'　'+names.join('・')+(hours2?'　'+hours2:''));
+    });
+    subject='水泳指導補助員 配置のご連絡';
+    var HR='━'.repeat(36);
+    var sp=[sc.name,(sc.contact||'副校長　様'),'','お世話になっております。','京浜企業株式会社　'+person+' です。','','水泳指導補助員の配置が確定いたしましたのでご連絡いたします。','',HR];
+    (scLines.length?scLines:['（配置情報なし）']).forEach(function(l){sp.push(l);});
+    sp.push(HR);if(extra){sp.push('');sp.push(extra);}sp.push('');sp.push('何卒よろしくお願いいたします。');
+    body=sp.join('\n');
+  }
+
+  if(i>=0){
+    mailCache[i]={subject:subject,body:body,toEmail:toEmail,toName:toName};
+  }
+  // 件名・宛先・本文を常に表示
+  document.getElementById('mail-subj-disp').textContent=subject||'−';
+  document.getElementById('mail-body-disp').textContent=body||'送信種別を選択してください';
+  var metaVal = document.getElementById('mail-meta').querySelector('.mail-meta-val');
+  if(metaVal) metaVal.textContent=toEmail||toName||( i>=0?'（メール未登録）':'（左のリストからスタッフを選択）');
+  updateMailProgress();
+}
+function copyMailBody(){
+  var c=mailCache[D.selMailIdx];
+  if(!c){alert('メールを選択してください');return;}
+  navigator.clipboard.writeText(c.body).then(function(){alert('✅ 本文をコピーしました');}).catch(function(){
+    var ta=document.createElement('textarea');ta.value=c.body;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✅ コピーしました');
+  });
+}
+function openMailer(){
+  var c=mailCache[D.selMailIdx];
+  if(!c){alert('メールを選択してください');return;}
+  openOutlook(c);
+}
+
+function openOutlook(c){
+  // .emlファイルを生成してダウンロード
+  // ダブルクリックするとOutlookが開いて宛先・件名・本文がセットされた状態になる
+  var to = c.toEmail||'';
+  var subject = c.subject||'';
+  var body = c.body||'';
+
+  // EMLフォーマット（UTF-8）
+  var eml = [
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
+    'To: ' + to,
+    'Subject: ' + subject,
+    '',
+    body
+  ].join('\r\n');
+
+  // BlobでUTF-8のemlファイルを生成
+  var blob = new Blob([eml], {type: 'message/rfc822'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+
+  // ファイル名: 氏名_件名.eml
+  var safeName = (c.toName||'宛先').replace(/[\\\\/:*?"<>|]/g,'_').slice(0,20);
+  a.download = safeName + '.eml';
+  a.href = url;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  // ステータス更新
+  document.getElementById('mail-sent-info').textContent = '📧 .emlファイルをダウンロードしました';
+}
+
+function openMailerFallback(){
+  // mailtoリンクのフォールバック（本文が短い場合）
+  var c=mailCache[D.selMailIdx];
+  if(!c){alert('メールを選択してください');return;}
+  var mailto = 'mailto:'+encodeURIComponent(c.toEmail||'')+
+    '?subject='+encodeURIComponent(c.subject||'')+
+    '&body='+encodeURIComponent(c.body||'');
+  if(mailto.length > 2000){
+    alert('本文が長すぎてmailtoリンクでは開けません。\n.emlファイルを使ってください。');
+    return;
+  }
+  window.location.href = mailto;
+}
+function markSent(){
+  if(D.selMailIdx<0)return;
+  var key=val('m-type')+'-'+D.selMailIdx;
+  D.sentMail.has(key)?D.sentMail.delete(key):D.sentMail.add(key);
+  filterMailList(); updateMailStats(); updateMailProgress();
+}
+function updateMailStats(){
+  var type=val('m-type'),total=(type==='school')?D.schools.length:D.staff.length;
+  var sent=Array.from(D.sentMail).filter(function(k){return k.startsWith(type+'-');}).length;
+  document.getElementById('mail-stats').innerHTML='<span class="bd bd-ok">✅ 送信済み '+sent+'件</span><span class="bd bd-warn">⏳ 未送信 '+(total-sent)+'件</span>';
+}
+function updateMailProgress(){
+  var type=val('m-type'),total=(type==='school')?D.schools.length:D.staff.length;
+  var sent=Array.from(D.sentMail).filter(function(k){return k.startsWith(type+'-');}).length;
+  var isSent=D.sentMail.has(type+'-'+D.selMailIdx);
+  document.getElementById('mail-progress-txt').textContent=(type==='school'?'学校':'スタッフ')+' '+(D.selMailIdx+1)+'/'+total+'　|　送信済 '+sent+'件';
+  document.getElementById('mail-sent-info').textContent=isSent?'✅ 送信済み':'（未送信）';
+}
+
+// ============================================================
+// FAX
+// ============================================================
+function renderFaxSchoolBtns(){
+  var q=val('fax-search').toLowerCase();
+  var wrap=document.getElementById('fax-school-btns');
+  var list=D.schools.map(function(s,i){return {s:s,i:i};}).filter(function(x){return !q||x.s.name.includes(q);});
+  wrap.innerHTML=list.length?list.map(function(x){
+    return '<button class="fax-sch-btn '+(D.selFaxSchIdx===x.i?'sel':'')+'" onclick="selFaxSch('+x.i+')">'+x.s.name+'<br><span style="font-size:.68rem;color:#999;">'+(x.s.fax||'FAX未登録')+'</span></button>';
+  }).join(''):'<div class="empty-msg">学校が登録されていません</div>';
+}
+function selFaxSch(i){D.selFaxSchIdx=i;renderFaxSchoolBtns();renderFax();}
+function renderFax(){
+  var i=D.selFaxSchIdx, sch=D.schools[i];
+  if(!sch) return;
+  var fdate=val('f-date')||new Date().toISOString().slice(0,10);
+  var sender=val('f-sender');
+  var msg=val('f-msg');
+  var WDJ=['日','月','火','水','木','金','土'];
+
+  // この学校の実施日（scheduledDates）のみを表示対象にする
+  var rows=[];
+  var targetDates = sch.scheduledDates && sch.scheduledDates.length > 0
+    ? sch.scheduledDates.slice().sort()
+    : [];
+  targetDates.forEach(function(d){
+    // 配置データがあればスタッフを取得、なければ空（欠員）
+    var idxs = (D.assign[d]&&D.assign[d][sch.name]) || [];
+    var dt=new Date(d+'T00:00');
+    var hours=getHoursForDay(sch,d);
+    var staffList=idxs.map(function(si){
+      if(!D.staff[si]) return {name:'?',shiftType:'full'};
+      return {name:D.staff[si].name, fullName:D.staff[si].name, shiftType:D.staff[si].shiftType||'full'};
+    });
+    rows.push({d:d, dt:dt, dow:WDJ[dt.getDay()], hours:hours, staff:staffList});
+  });
+
+  // 配置スタッフ一覧（重複除去）
+  var allStaffSet={};
+  rows.forEach(function(r){
+    r.staff.forEach(function(s){
+      if(s.name) allStaffSet[s.name]=s;
+    });
+  });
+  var allStaff=Object.values(allStaffSet);
+
+  var html='';
+  html+='<div class="fax-h1">水泳指導補助員　派遣予定スタッフのご連絡です。</div>';
+
+  // 宛先ヘッダー
+  html+='<table style="width:100%;margin-bottom:12px;font-size:12px;">';
+  html+='<tr><td style="width:60%;"><strong>'+sch.name+'</strong><br>'+( sch.contact||'副校長　様')+'</td>';
+  html+='<td style="text-align:right;color:#555;">送信日: '+fdate.replace(/-/g,'/')+'<br>送信者: 京浜企業株式会社　'+sender+'<br>FAX: '+( sch.fax||'−')+'</td></tr>';
+  html+='</table>';
+
+  
+
+  // メイン配置表（日付×スタッフ）
+  if(rows.length){
+    html+='<table class="fax-tbl" style="margin-bottom:14px;">';
+    html+='<thead><tr><th style="min-width:80px;">実施日</th><th style="min-width:30px;">曜</th><th>配置時間</th><th>勤務予定者</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var timeStr=r.hours||'−';
+      var staffNames=r.staff.map(function(s){
+        var tag=s.shiftType&&s.shiftType!='full'?' ('+( SHIFT_TYPE_LABEL[s.shiftType]||s.shiftType)+')':'';
+        return s.name+tag;
+      }).join('　');
+      // FAXは学校向けのため、欠員・未配置でも「調整中」として表示
+      var dispNames = staffNames || '調整中';
+      html+='<tr><td>'+r.d.replace(/-/g,'/')+'</td><td style="text-align:center;">'+r.dow+'</td><td>'+timeStr+'</td><td class="left">'+dispNames+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  } else {
+    html+='<p style="color:#888;margin-bottom:12px;">実施日が登録されていません。②学校タブの📋ボタンから実施日を登録してください。</p>';
+  }
+
+  // 注意書き
+  html+='<div style="font-size:11px;color:#444;border-top:1px solid #ccc;padding-top:8px;margin-bottom:10px;line-height:1.8;">';
+  html+='・低気温、低水温での授業中止の際、プール水槽内の清掃はご対応いたしかねます。退勤をご指示くださいますようお願いいたします。<br>';
+  html+='・高気温時、派遣労働者の健康被害が出ない範囲での指示をお願いします。';
+  if(msg) html+='<br><strong>備考：</strong>'+msg;
+  html+='</div>';
+
+  // 派遣予定スタッフ フルネーム一覧
+  if(allStaff.length){
+    html+='<div style="font-size:12px;margin-bottom:10px;"><strong>派遣予定スタッフ</strong><br>';
+    html+=allStaff.map(function(s){
+      var tag=s.shiftType&&s.shiftType!='full'?' （'+( SHIFT_TYPE_LABEL[s.shiftType]||s.shiftType)+'）':'';
+      return s.name+tag;
+    }).join('　　');
+    html+='</div>';
+  }
+
+  html+='<div style="font-size:12px;border-top:1px solid #ccc;padding-top:8px;">';
+  html+='以上です。宜しくお願い致します。<br><br>';
+  html+='<strong>京浜企業株式会社　'+sender+'</strong>';
+  html+='</div>';
+
+  document.getElementById('fax-meta-grid').innerHTML='';
+  document.getElementById('fax-tbl-area').innerHTML=html;
+  document.getElementById('fax-foot').innerHTML='';
+}
+function printFax(){
+  var sch = D.schools[D.selFaxSchIdx];
+  if(!sch){ alert('学校を選択してください'); return; }
+
+  // fax-previewの現在の内容をそのままfax-print-targetにコピー
+  var preview = document.getElementById('fax-preview');
+  var pt = document.getElementById('fax-print-target');
+  pt.innerHTML = preview.innerHTML;
+
+  // 印刷
+  window.print();
+
+  // 印刷後クリア
+  setTimeout(function(){ pt.innerHTML = ''; }, 2000);
+}
+
+// ============================================================
+// SCHEDULE VIEW
+// ============================================================
+var _schView='school';
+function switchSchView(v){
+  _schView=v;
+  document.getElementById('sch-btn-school').className=v==='school'?'btn btn-pool btn-sm':'btn btn-ghost btn-sm';
+  document.getElementById('sch-btn-staff').className=v==='staff'?'btn btn-pool btn-sm':'btn btn-ghost btn-sm';
+  renderSchedule();
+}
+function renderSchedule(){
+  var dates=Object.keys(D.assign).sort();
+  var empty=document.getElementById('sch-empty'),tbl=document.getElementById('sch-table');
+  if(!dates.length){if(empty)empty.style.display='';if(tbl)tbl.style.display='none';return;}
+  if(empty)empty.style.display='none';if(tbl)tbl.style.display='';
+  var q=((document.getElementById('sch-search')||{}).value||'').toLowerCase();
+  if(_schView==='school') renderScheduleBySchool(dates,q);
+  else renderScheduleByStaff(dates,q);
+}
+function renderScheduleBySchool(dates,q){
+  var tbl=document.getElementById('sch-table');if(!tbl)return;
+  var WD2=['日','月','火','水','木','金','土'];
+  var schs=D.schools.filter(function(s){return !q||s.name.includes(q);});
+  var h='<thead><tr><th class="sch-head corner">学校名</th>';
+  dates.forEach(function(d){var dow=new Date(d+'T00:00').getDay();var c=dow===6?'sch-head-sat':dow===0?'sch-head-sun':'';h+='<th class="sch-head '+c+'">'+d.slice(5).replace('-','/')+'<br>'+WD2[dow]+'</th>';});
+  h+='</tr></thead><tbody>';
+  schs.forEach(function(sch){
+    h+='<tr><td class="sch-cell-name">'+sch.name+'</td>';
+    dates.forEach(function(d){
+      var dow=new Date(d+'T00:00').getDay();var bc=dow===6?'sch-cell-sat':dow===0?'sch-cell-sun':'';
+      var a=(D.assign[d]&&D.assign[d][sch.name])||[];
+      // 実施日チェック
+      var isSchDay3 = sch.scheduledDates && sch.scheduledDates.length > 0
+        ? sch.scheduledDates.indexOf(d) >= 0
+        : false;
+      var req=isSchDay3?getReq(sch,d):0;
+      var ok=!isSchDay3||(a.length>=req);
+      if(!isSchDay3){
+        // 実施なし
+        h+='<td class="sch-cell sch-cell-empty '+bc+'">－</td>';
+      } else if(a.length){
+        h+='<td class="sch-cell '+bc+'" style="'+(ok?'':'background:#ffe0e0;')+'">'+a.map(function(i){return D.staff[i]?'<span class="sch-tag sch-tag-staff">'+D.staff[i].name+'</span>':'';}).join('')+'</td>';
+      } else {
+        h+='<td class="sch-cell sch-cell-empty '+bc+'" style="background:#ffe0e0;color:#c00;font-weight:700;">⚠欠員</td>';
+      }
+    });
+    h+='</tr>';
+  });
+  tbl.innerHTML=h+'</tbody>';
+  var leg=document.getElementById('sch-legend');if(leg)leg.textContent='学校軸 '+schs.length+'校 × '+dates.length+'日';
+}
+function renderScheduleByStaff(dates,q){
+  var tbl=document.getElementById('sch-table');if(!tbl)return;
+  var WD2=['日','月','火','水','木','金','土'];
+  var sl=D.staff.map(function(s,i){return {s:s,i:i};}).filter(function(x){return !q||x.s.name.includes(q);});
+  var h='<thead><tr><th class="sch-head corner">スタッフ名</th>';
+  dates.forEach(function(d){var dow=new Date(d+'T00:00').getDay();var c=dow===6?'sch-head-sat':dow===0?'sch-head-sun':'';h+='<th class="sch-head '+c+'">'+d.slice(5).replace('-','/')+'<br>'+WD2[dow]+'</th>';});
+  h+='</tr></thead><tbody>';
+  sl.forEach(function(x){
+    h+='<tr><td class="sch-cell-name">'+x.s.name+'</td>';
+    dates.forEach(function(d){
+      var dow=new Date(d+'T00:00').getDay();var bc=dow===6?'sch-cell-sat':dow===0?'sch-cell-sun':'';
+      var a=[];
+      Object.keys(D.assign[d]||{}).forEach(function(n){if((D.assign[d][n]||[]).indexOf(x.i)>=0)a.push(n);});
+      if(a.length){h+='<td class="sch-cell '+bc+'">'+a.map(function(n){return '<span class="sch-tag">'+n+'</span>';}).join('')+'</td>';}
+      else{h+='<td class="sch-cell sch-cell-empty '+bc+'">－</td>';}
+    });
+    h+='</tr>';
+  });
+  tbl.innerHTML=h+'</tbody>';
+  var leg=document.getElementById('sch-legend');if(leg)leg.textContent='スタッフ軸 '+sl.length+'名 × '+dates.length+'日';
+}
+
+// ============================================================
+// DATA SAVE / LOAD
+// ============================================================
+var AUTOSAVE_KEY='swim_shift_2026_v3';
+function buildSaveObj(){
+  var wantSerial={};
+  for(var k in D.want){if(D.want.hasOwnProperty(k)) wantSerial[k]=Array.from(D.want[k]);}
+  return {
+    version:'2026-3',
+    savedAt:new Date().toISOString(),
+    staff:D.staff,
+    schools:D.schools,
+    dates:D.dates,
+    want:wantSerial,
+    assign:D.assign,
+    sentMail:Array.from(D.sentMail),
+    priorities:D.priorities||[],
+    meta:{pStart:val('p-start'),pEnd:val('p-end'),mOrg:val('m-org'),mPerson:val('m-person'),fSender:val('f-sender')}
+  };
+}
+function restoreSaveObj(obj){
+  if(!obj||!obj.version){alert('無効なデータです');return false;}
+  D.staff=obj.staff||[];
+  D.schools=obj.schools||[];
+  D.dates=obj.dates||[];
+  D.assign=obj.assign||{};
+  D.sentMail=new Set(obj.sentMail||[]);
+  D.priorities=obj.priorities||[];
+  // want: キーを数値に統一して復元
+  D.want={};
+  var wObj=obj.want||{};
+  Object.keys(wObj).forEach(function(k){
+    D.want[Number(k)]=new Set(wObj[k]);
+  });
+  if(obj.meta){
+    if(obj.meta.pStart)set('p-start',obj.meta.pStart);
+    if(obj.meta.pEnd)set('p-end',obj.meta.pEnd);
+    if(obj.meta.mOrg)set('m-org',obj.meta.mOrg);
+    if(obj.meta.mPerson)set('m-person',obj.meta.mPerson);
+    if(obj.meta.fSender)set('f-sender',obj.meta.fSender);
+  }
+  renderStaffTbl();renderSchoolTbl();updateHdr();
+  if(D.dates.length&&D.staff.length){
+    document.getElementById('shift-info').textContent=D.dates.length+'日程 × '+D.staff.length+'名';
+    buildSgTable();
+    document.getElementById('shift-card').style.display='';
+  }
+  if(Object.keys(D.assign).length>0){rebuildMailList();renderFaxSchoolBtns();}
+  return true;
+}
+function saveData(){
+  var obj=buildSaveObj(),json=JSON.stringify(obj,null,2);
+  var fname=(val('save-filename')||'shift_data_2026')+'.json';
+  var blob=new Blob([json],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();URL.revokeObjectURL(a.href);
+  var kb=(json.length/1024).toFixed(1);
+  var el=document.getElementById('save-summary');el.style.display='';
+  el.textContent='✅ 保存完了 — スタッフ'+D.staff.length+'名 / 学校'+D.schools.length+'校 / '+D.dates.length+'日程 / '+kb+'KB → '+fname;
+}
+function saveDataCSV(){
+  var rows=[['氏名','メールアドレス','電話番号','資格','備考']];
+  D.staff.forEach(function(s){rows.push([s.name,s.email||'',s.tel||'',s.skill||'',s.note||'']);});
+  var csv=rows.map(function(r){
+    return r.map(function(v){return '"'+(String(v||'')).replace(/"/g,'""')+'"';}).join(',');
+  }).join('\r\n');
+  var blob=new Blob(['﻿'+csv],{type:'text/csv'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(val('save-filename')||'staff_2026')+'_スタッフ.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+var _pendingLoad=null;
+function onFileSelected(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var obj=JSON.parse(e.target.result);_pendingLoad=obj;
+      var preview=document.getElementById('load-preview');preview.style.display='';
+      var dt=obj.savedAt?new Date(obj.savedAt).toLocaleString('ja-JP'):'不明';
+      preview.textContent='✅ ファイル確認OK — スタッフ'+(obj.staff||[]).length+'名 / 学校'+(obj.schools||[]).length+'校 / '+(obj.dates||[]).length+'日程 （保存日時: '+dt+'）';
+      var btn=document.getElementById('load-btn');btn.disabled=false;btn.style.opacity='1';
+    }catch(err){_pendingLoad=null;document.getElementById('load-preview').textContent='❌ 読み込みエラー';}
+  };
+  reader.readAsText(file,'utf-8');
+}
+function loadData(){
+  if(!_pendingLoad){alert('ファイルを選択してください');return;}
+  if(!confirm('現在のデータを上書きします。よろしいですか？'))return;
+  if(restoreSaveObj(_pendingLoad)){alert('✅ 読み込み完了！');autoSave(false);}
+}
+function clearAll(){
+  if(!confirm('全データを初期化します。よろしいですか？'))return;
+  D.staff=[];D.schools=[];D.dates=[];D.want={};D.assign={};D.sentMail=new Set();D.selMailIdx=-1;D.selFaxSchIdx=0;
+  renderStaffTbl();renderSchoolTbl();updateHdr();
+  document.getElementById('shift-card').style.display='none';
+  document.getElementById('assign-result').innerHTML='<div class="empty-msg">自動配置ボタンを押すと結果が表示されます</div>';
+  document.getElementById('a-stats').style.display='none';
+  alert('✅ 初期化しました');
+}
+function autoSave(showMsg){
+  try{
+    var json=JSON.stringify(buildSaveObj());
+    localStorage.setItem(AUTOSAVE_KEY,json);
+    updateAutoSaveStat();
+    if(showMsg){
+      var msg=document.getElementById('autosave-msg');msg.style.display='';
+      msg.textContent='✅ ブラウザに保存しました（'+new Date().toLocaleString('ja-JP')+'）';
+      setTimeout(function(){msg.style.display='none';},3000);
+    }
+  }catch(e){console.error('autoSave error',e);}
+}
+function autoLoad(){
+  try{
+    var json=localStorage.getItem(AUTOSAVE_KEY);
+    if(!json){alert('ブラウザに保存データが見つかりません');return;}
+    var obj=JSON.parse(json);
+    var dt=obj.savedAt?new Date(obj.savedAt).toLocaleString('ja-JP'):'不明';
+    if(!confirm('保存データを復元します。\n保存日時: '+dt+'\nスタッフ'+(obj.staff||[]).length+'名 / 学校'+(obj.schools||[]).length+'校\n\n現在のデータは上書きされます。よろしいですか？'))return;
+    if(restoreSaveObj(obj)){alert('✅ 復元完了！');updateAutoSaveStat();}
+  }catch(e){alert('復元に失敗しました：'+e.message);}
+}
+function clearAutoSave(){
+  if(!confirm('ブラウザ保存データを削除しますか？'))return;
+  localStorage.removeItem(AUTOSAVE_KEY);updateAutoSaveStat();alert('✅ 削除しました');
+}
+function updateAutoSaveStat(){
+  var json=localStorage.getItem(AUTOSAVE_KEY);
+  if(!json){document.getElementById('autosave-size').textContent='−';document.getElementById('autosave-time').textContent='−';document.getElementById('autosave-count').textContent='−';return;}
+  try{
+    var obj=JSON.parse(json);
+    document.getElementById('autosave-size').textContent=(json.length/1024).toFixed(1)+' KB';
+    document.getElementById('autosave-time').textContent=obj.savedAt?new Date(obj.savedAt).toLocaleString('ja-JP'):'不明';
+    document.getElementById('autosave-count').textContent='スタッフ'+(obj.staff||[]).length+'名';
+  }catch(e){}
+}
+
+// ============================================================
+// EXCEL EXPORT
+// ============================================================
+function exportExcel(){
+  if(!Object.keys(D.assign).length){alert('先に自動配置を実行してください');return;}
+  if(typeof XLSX==='undefined'){alert('XLSXライブラリ読み込み中です');return;}
+  var wb=XLSX.utils.book_new();
+  var dates=Object.keys(D.assign).sort();
+  var WDX=['月','火','水','木','金','土','日'];
+  var now=new Date().toLocaleDateString('ja-JP');
+  function dowLabel(d){var dt=new Date(d+'T00:00');return d.slice(5).replace('-','/')+'('+WDX[dt.getDay()===0?6:dt.getDay()-1]+')';}
+  // 学校別
+  var rows1=[[`水泳指導補助 配置一覧（学校別）　出力日: ${now}`].concat(Array(dates.length+1).fill(''))];
+  rows1.push(['学校名','FAX番号'].concat(dates.map(dowLabel)));
+  D.schools.forEach(function(sch){
+    var row=[sch.name,sch.fax||''];
+    dates.forEach(function(d){
+      var idxs=(D.assign[d]&&D.assign[d][sch.name])||[];
+      var req=getReq(sch,d);
+      var names=idxs.map(function(i){return D.staff[i]?D.staff[i].name:'';}).join(' / ')||'－';
+      var shortage=idxs.length<req?' ⚠欠員':'';
+      row.push(names+shortage);
+    });
+    rows1.push(row);
+  });
+  var ws1=XLSX.utils.aoa_to_sheet(rows1);
+  ws1['!cols']=[{wch:22},{wch:14}].concat(dates.map(function(){return {wch:16};}));
+  XLSX.utils.book_append_sheet(wb,ws1,'学校別配置表');
+  // スタッフ別
+  var rows2=[[`水泳指導補助 配置一覧（スタッフ別）　出力日: ${now}`].concat(Array(dates.length+1).fill(''))];
+  rows2.push(['スタッフ名','メールアドレス'].concat(dates.map(dowLabel)));
+  D.staff.forEach(function(s,si){
+    var row=[s.name,s.email||''];
+    dates.forEach(function(d){
+      var a=[];
+      Object.keys(D.assign[d]||{}).forEach(function(n){if((D.assign[d][n]||[]).indexOf(si)>=0)a.push(n);});
+      row.push(a.join(' / ')||'－');
+    });
+    rows2.push(row);
+  });
+  var ws2=XLSX.utils.aoa_to_sheet(rows2);
+  ws2['!cols']=[{wch:16},{wch:28}].concat(dates.map(function(){return {wch:18};}));
+  XLSX.utils.book_append_sheet(wb,ws2,'スタッフ別配置表');
+  // 担当回数
+  var lc=new Array(D.staff.length).fill(0);
+  var sm=D.staff.map(function(){return new Set();});
+  Object.keys(D.assign).forEach(function(d){Object.keys(D.assign[d]).forEach(function(n){(D.assign[d][n]||[]).forEach(function(i){lc[i]++;sm[i].add(n);});});});
+  var rows3=[['スタッフ名','メールアドレス','担当回数','担当学校一覧']];
+  D.staff.map(function(s,i){return {s:s,i:i,cnt:lc[i]};}).sort(function(a,b){return b.cnt-a.cnt;}).forEach(function(x){
+    rows3.push([x.s.name,x.s.email||'',x.cnt,Array.from(sm[x.i]).sort().join('　')]);
+  });
+  var ws3=XLSX.utils.aoa_to_sheet(rows3);ws3['!cols']=[{wch:16},{wch:28},{wch:10},{wch:60}];
+  XLSX.utils.book_append_sheet(wb,ws3,'担当回数集計');
+  var ymd=new Date().toISOString().slice(0,10).replace(/-/g,'');
+  XLSX.writeFile(wb,'shift_配置結果_'+ymd+'.xlsx');
+}
+
+
+// ============================================================
+// PRIORITY
+// ============================================================
+function renderPriorityTab(){
+  var ss=document.getElementById('pri-staff');
+  var sc=document.getElementById('pri-school');
+  ss.innerHTML='<option value="">-- スタッフを選択 --</option>'+
+    D.staff.map(function(s,i){return '<option value="'+i+'">'+s.name+'</option>';}).join('');
+  sc.innerHTML='<option value="">-- 学校を選択 --</option>'+
+    D.schools.map(function(s){return '<option value="'+s.name+'">'+s.name+'</option>';}).join('');
+  renderPriorityTbl();
+}
+function addPriority(){
+  var si=parseInt(document.getElementById('pri-staff').value);
+  var sn=document.getElementById('pri-school').value;
+  if(isNaN(si)||!sn){alert('スタッフと学校を選択してください');return;}
+  // 重複チェック
+  for(var i=0;i<D.priorities.length;i++){
+    if(D.priorities[i].staffIdx===si&&D.priorities[i].schoolName===sn){
+      alert('すでに同じ設定があります');return;
+    }
+  }
+  D.priorities.push({staffIdx:si,schoolName:sn});
+  renderPriorityTbl();
+  autoSave(false);
+}
+function removePriority(i){
+  D.priorities.splice(i,1);
+  renderPriorityTbl();
+  autoSave(false);
+}
+function clearPriority(){
+  if(!confirm('全ての優先設定を削除しますか？'))return;
+  D.priorities=[];
+  renderPriorityTbl();
+  autoSave(false);
+}
+function renderPriorityTbl(){
+  document.getElementById('pri-cnt').textContent=D.priorities.length+'件';
+  var tb=document.getElementById('pri-tbody');
+  if(!tb)return;
+  if(!D.priorities.length){tb.innerHTML='<tr><td colspan="4" class="empty-msg">優先設定なし</td></tr>';return;}
+  tb.innerHTML=D.priorities.map(function(p,i){
+    var sname=D.staff[p.staffIdx]?D.staff[p.staffIdx].name:'不明';
+    return '<tr><td><strong>'+sname+'</strong></td><td>'+p.schoolName+'</td><td style="font-size:.75rem;color:var(--text3);">出勤可能な日に優先配置</td><td><button class="btn btn-coral btn-sm" onclick="removePriority('+i+')">削除</button></td></tr>';
+  }).join('');
+}
+
+// ============================================================
+// UTILS & INIT
+// ============================================================
+function val(id){return(document.getElementById(id)||{}).value||'';}
+function set(id,v){var el=document.getElementById(id);if(el)el.value=v;}
+
+(function(){
+  var t=new Date();
+  var s=new Date(t);s.setDate(t.getDate()+7);
+  var e=new Date(s);e.setDate(s.getDate()+28);
+  set('p-start',s.toISOString().slice(0,10));
+  set('p-end',e.toISOString().slice(0,10));
+  set('f-date',t.toISOString().slice(0,10));
+  // 起動時は自動復元しない（古いデータで上書きされるのを防ぐ）
+  // 手動で「データ保存」タブから復元してください
+  renderStaffTbl();renderSchoolTbl();
+  // モーダル外クリックで閉じる
+  document.addEventListener('click',function(e){var m=document.getElementById('hours-modal');if(m&&m.style.display==='flex'&&e.target===m)closeHoursModal();});
+})();
+
+// ============================================================
+// EXCEL STAFF IMPORT
+// ============================================================
+var _excelStaffBuf = [];
+
+function handleExcelDrop(e){
+  e.preventDefault();
+  var zone = document.getElementById('excel-drop-zone');
+  zone.style.borderColor = 'var(--border)';
+  zone.style.background = 'var(--mist)';
+  var file = e.dataTransfer.files[0];
+  if(file) handleExcelFile(file);
+}
+
+function handleExcelFile(file){
+  if(!file) return;
+  if(typeof XLSX==='undefined'){
+    setExcelStatus('❌ XLSXライブラリ読み込み中です。少し待ってから再試行してください。','coral');
+    return;
+  }
+  setExcelStatus('読み込み中...','text2');
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var wb=XLSX.read(e.target.result,{type:'array'});
+
+      // シート選択: 最大年号 × コピーでない → スコア最大のシートを使う
+      function sheetScore(name){
+        var m=name.match(/(20\d\d)/);
+        var year=m?parseInt(m[1]):0;
+        var isCopy=/\(\d+\)\s*$/.test(name.trim());
+        return year*10+(isCopy?0:1);
+      }
+      var bestSheet=wb.SheetNames[0];
+      var bestScore=sheetScore(bestSheet);
+      for(var i=1;i<wb.SheetNames.length;i++){
+        var sc=sheetScore(wb.SheetNames[i]);
+        if(sc>bestScore){bestScore=sc;bestSheet=wb.SheetNames[i];}
+      }
+
+      var ws=wb.Sheets[bestSheet];
+      var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+
+      // スタッフ抽出
+      // 構造: A列(index0)=メール含む文字列, C列(index2)=氏名
+      var emailRe=/[\w\.\+\-]+@[\w\.\-]+/;
+      var staffBuf=[];
+      var seen={};
+      for(var ri=0;ri<rows.length;ri++){
+        var row=rows[ri];
+        if(!row||row.length<3) continue;
+        var col0=String(row[0]||'');
+        var col2=String(row[2]||'');
+        // A列にメールアドレスがある行
+        if(!emailRe.test(col0)) continue;
+        // C列が氏名
+        var name=col2.replace(/^・氏名\s*/,'').replace(/\s*様$/,'').replace(/\u3000/g,' ').trim();
+        if(!name||name.length<2||name.length>20) continue;
+        // メール抽出
+        var em=col0.match(emailRe);
+        var email=em?em[0]:'';
+        var key=name.replace(/\s/g,'');
+        if(seen[key]) continue;
+        seen[key]=true;
+        staffBuf.push({name:name,email:email,tel:'',skill:'monitor',note:''});
+      }
+
+      if(!staffBuf.length){
+        setExcelStatus('⚠ スタッフデータが見つかりませんでした（シート: '+bestSheet+'）','amber');
+        return;
+      }
+
+      _excelStaffBuf=staffBuf;
+      // プレビュー
+      var tb=document.getElementById('excel-preview-tbody');
+      tb.innerHTML=staffBuf.slice(0,10).map(function(s,i){
+        return '<tr><td>'+(i+1)+'</td><td><strong>'+s.name+'</strong></td><td style="font-size:.74rem;">'+s.email+'</td></tr>';
+      }).join('');
+      document.getElementById('excel-preview-area').style.display='';
+      setExcelStatus('✅ '+staffBuf.length+'名を読み込みました（シート: '+bestSheet+'）','mint');
+    }catch(err){
+      setExcelStatus('❌ 読み込みエラー: '+err.message,'coral');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function setExcelStatus(msg, color){
+  var el = document.getElementById('excel-read-status');
+  el.textContent = msg;
+  el.style.color = 'var(--'+color+')';
+}
+
+function applyExcelStaff(){
+  if(!_excelStaffBuf.length) return;
+  if(D.staff.length>0 && !confirm('現在のスタッフデータ（'+D.staff.length+'名）を上書きします。よろしいですか？')) return;
+  D.staff = _excelStaffBuf.slice();
+  renderStaffTbl(); updateHdr(); autoSave(false);
+  cancelExcelPreview();
+  setExcelStatus('✅ '+D.staff.length+'名のスタッフを登録しました', 'mint');
+}
+
+function cancelExcelPreview(){
+  document.getElementById('excel-preview-area').style.display = 'none';
+  _excelStaffBuf = [];
+  document.getElementById('excel-file-input').value = '';
+}
+
+
+
+
+// スタッフの勤務区分ラベル
+var SHIFT_TYPE_LABEL = {full:'全日', am:'午前', pm:'午後'};
+
+
+// ============================================================
+// SCHOOL HOURS EDITOR
+// ============================================================
+var _editSchoolIdx = -1;
+
+function editSchoolHours(i){
+  _editSchoolIdx = i;
+  var sch = D.schools[i];
+  document.getElementById('hours-modal-title').textContent = sch.name + ' - 勤務時間設定';
+  var h = sch.hours || {};
+  document.getElementById('h-all').value = h['全日']||'';
+  document.getElementById('h-mon').value = h['月']||'';
+  document.getElementById('h-tue').value = h['火']||'';
+  document.getElementById('h-wed').value = h['水']||'';
+  document.getElementById('h-thu').value = h['木']||'';
+  document.getElementById('h-fri').value = h['金']||'';
+  var modal = document.getElementById('hours-modal');
+  modal.style.display = 'flex';
+}
+
+function closeHoursModal(){
+  document.getElementById('hours-modal').style.display = 'none';
+  _editSchoolIdx = -1;
+}
+
+function saveHoursModal(){
+  if(_editSchoolIdx < 0) return;
+  var h = {};
+  var all = document.getElementById('h-all').value.trim();
+  if(all) h['全日'] = all;
+  [['月','h-mon'],['火','h-tue'],['水','h-wed'],['木','h-thu'],['金','h-fri']].forEach(function(d){
+    var v = document.getElementById(d[1]).value.trim();
+    if(v) h[d[0]] = v;
+  });
+  D.schools[_editSchoolIdx].hours = h;
+  renderSchoolTbl();
+  autoSave(false);
+  closeHoursModal();
+}
+
+// getHoursForDay: {曜日:時間} オブジェクトから指定日の時間を返す
+function getHoursForDay(sch, dateStr){
+  if(!sch || !sch.hours) return '';
+  var WDK = ['日','月','火','水','木','金','土'];
+  var dow = WDK[new Date(dateStr+'T00:00').getDay()];
+  return sch.hours[dow] || sch.hours['全日'] || '';
+}
+
+
+// 全スタッフ分のemlを一括ダウンロード（ZIPにまとめる）
+function downloadAllEml(){
+  var type = val('m-type');
+  var targets = type==='staff' ? D.staff : D.schools;
+  if(!targets.length){alert('データがありません');return;}
+  if(!confirm(targets.length+'件のemlファイルを順番にダウンロードします。よろしいですか？')){return;}
+
+  // 1件ずつ少し間隔を空けてダウンロード
+  var idx = 0;
+  function next(){
+    if(idx >= targets.length) return;
+    var saved = D.selMailIdx;
+    D.selMailIdx = idx;
+    refreshMailBody();
+    var c = mailCache[idx];
+    if(c && (c.toEmail||c.toName)){
+      var to = c.toEmail||'';
+      var eml = [
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+        'To: ' + to,
+        'Subject: ' + (c.subject||''),
+        '',
+        (c.body||'')
+      ].join('\r\n');
+      var blob = new Blob([eml], {type:'message/rfc822'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var safeName = (c.toName||to||'宛先').replace(/[\\/:*?"<>|]/g,'_').slice(0,20);
+      a.download = (idx+1)+'_'+safeName+'.eml';
+      a.href = url;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    D.selMailIdx = saved;
+    refreshMailBody();
+    idx++;
+    setTimeout(next, 300);
+  }
+  next();
+}
+
+
+// ============================================================
+// SCHOOL DAYS EDITOR
+// ============================================================
+var _editDaysIdx = -1;
+function editSchoolDays(i){
+  _editDaysIdx = i;
+  var sch = D.schools[i];
+  document.getElementById('days-modal-title').textContent = sch.name + ' - 実施曜日';
+  var days = sch.days && sch.days.length > 0 ? sch.days : [1,2,3,4,5];
+  document.getElementById('d-mon').checked = days.indexOf(1)>=0;
+  document.getElementById('d-tue').checked = days.indexOf(2)>=0;
+  document.getElementById('d-wed').checked = days.indexOf(3)>=0;
+  document.getElementById('d-thu').checked = days.indexOf(4)>=0;
+  document.getElementById('d-fri').checked = days.indexOf(5)>=0;
+  document.getElementById('d-sat').checked = days.indexOf(6)>=0;
+  document.getElementById('days-modal').style.display = 'flex';
+}
+function closeDaysModal(){
+  document.getElementById('days-modal').style.display = 'none';
+  _editDaysIdx = -1;
+}
+function saveDaysModal(){
+  if(_editDaysIdx < 0) return;
+  var days = [];
+  if(document.getElementById('d-mon').checked) days.push(1);
+  if(document.getElementById('d-tue').checked) days.push(2);
+  if(document.getElementById('d-wed').checked) days.push(3);
+  if(document.getElementById('d-thu').checked) days.push(4);
+  if(document.getElementById('d-fri').checked) days.push(5);
+  if(document.getElementById('d-sat').checked) days.push(6);
+  if(days.length === 0){ alert('最低1つ選択してください'); return; }
+  D.schools[_editDaysIdx].days = days;
+  renderSchoolTbl();
+  autoSave(false);
+  closeDaysModal();
+}
+
+
+
+// ============================================================
+var _editSchDatesIdx = -1;
+var WDJ_SD = ['日','月','火','水','木','金','土'];
+
+function openSchDatesModal(i){
+  _editSchDatesIdx = i;
+  var sch = D.schools[i];
+  document.getElementById('sch-dates-title').textContent = sch.name + ' - 実施日管理';
+  document.getElementById('sch-dates-sub').textContent =
+    'scheduledDatesが未設定の場合は曜日設定で配置されます。日付を登録するとその日のみ配置されます。';
+  // 今日の日付をデフォルトにセット
+  var today = new Date().toISOString().slice(0,10);
+  document.getElementById('sch-date-add-input').value = today;
+  renderSchDatesList();
+  document.getElementById('sch-dates-modal').style.display = 'flex';
+}
+
+function closeSchDatesModal(){
+  document.getElementById('sch-dates-modal').style.display = 'none';
+  _editSchDatesIdx = -1;
+}
+
+function addSchDate(){
+  if(_editSchDatesIdx < 0) return;
+  var d = document.getElementById('sch-date-add-input').value;
+  if(!d){ alert('日付を選択してください'); return; }
+  var sch = D.schools[_editSchDatesIdx];
+  if(!sch.scheduledDates) sch.scheduledDates = [];
+  if(sch.scheduledDates.indexOf(d) >= 0){ alert('すでに登録されています'); return; }
+  sch.scheduledDates.push(d);
+  sch.scheduledDates.sort();
+  renderSchDatesList();
+  renderSchoolTbl();
+  autoSave(false);
+  // 次の日付に自動で進める
+  var next = new Date(d+'T00:00');
+  next.setDate(next.getDate()+1);
+  document.getElementById('sch-date-add-input').value = next.toISOString().slice(0,10);
+}
+
+function removeSchDate(dateStr){
+  if(_editSchDatesIdx < 0) return;
+  var sch = D.schools[_editSchDatesIdx];
+  if(!sch.scheduledDates) return;
+  sch.scheduledDates = sch.scheduledDates.filter(function(d){ return d !== dateStr; });
+  renderSchDatesList();
+  renderSchoolTbl();
+  autoSave(false);
+}
+
+function clearSchDates(){
+  if(_editSchDatesIdx < 0) return;
+  if(!confirm('この学校の実施日をすべて削除します。\n曜日設定での配置に戻ります。よろしいですか？')) return;
+  D.schools[_editSchDatesIdx].scheduledDates = [];
+  renderSchDatesList();
+  renderSchoolTbl();
+  autoSave(false);
+}
+
+function renderSchDatesList(){
+  if(_editSchDatesIdx < 0) return;
+  var sch = D.schools[_editSchDatesIdx];
+  var dates = sch.scheduledDates || [];
+  document.getElementById('sch-dates-cnt').textContent = dates.length + '日';
+  var el = document.getElementById('sch-dates-list');
+  if(!dates.length){
+    el.innerHTML = '<div class="empty-msg" style="font-size:.8rem;">実施日未登録（曜日設定で配置）</div>';
+    return;
+  }
+  el.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.8rem;">' +
+    dates.map(function(d){
+      var dt = new Date(d+'T00:00');
+      var dow = WDJ_SD[dt.getDay()];
+      var isWeekend = dt.getDay()===0||dt.getDay()===6;
+      return '<tr style="border-bottom:1px solid var(--border);">' +
+        '<td style="padding:6px 10px;color:'+(isWeekend?'var(--coral)':'var(--ink)')+';">' +
+          (dt.getMonth()+1)+'月'+dt.getDate()+'日（'+dow+'）' +
+        '</td>' +
+        '<td style="padding:6px 10px;color:var(--text3);font-size:.75rem;">'+d+'</td>' +
+        '<td style="padding:6px 10px;text-align:right;">' +
+          '<button class="btn btn-coral btn-sm" onclick="removeSchDate(\''+d+'\')">削除</button>' +
+        '</td>' +
+        '</tr>';
+    }).join('') +
+    '</table>';
+}
+
+// モーダル外クリックで閉じる
+document.addEventListener('click', function(e){
+  var m = document.getElementById('sch-dates-modal');
+  if(m && m.style.display==='flex' && e.target===m) closeSchDatesModal();
+});
+
+
+// ============================================================
+// SCHOOL SCHEDULED DATES（カレンダーUI）
+// ============================================================
+var _editSchDatesIdx = -1;
+var _calYear = 0;
+var _calMonth = 0;
+var WDJ_SD = ['日','月','火','水','木','金','土'];
+var WDJ_H  = ['日','月','火','水','木','金','土'];
+
+function openSchDatesModal(i){
+  _editSchDatesIdx = i;
+  var sch = D.schools[i];
+  document.getElementById('sch-dates-title').textContent = sch.name + ' - 実施日・時間管理';
+  document.getElementById('sch-dates-sub').textContent =
+    '実施日を登録するとその日のみ配置されます。未登録の場合は曜日設定で配置。';
+  // カレンダーを今月に設定
+  var now = new Date();
+  _calYear  = now.getFullYear();
+  _calMonth = now.getMonth(); // 0-indexed
+  renderCal();
+  renderSchDatesList();
+  document.getElementById('sch-dates-modal').style.display = 'flex';
+  // カスタム入力の表示制御
+  document.getElementById('cal-time-select').onchange = function(){
+    document.getElementById('cal-time-custom').style.display =
+      this.value === 'custom' ? 'block' : 'none';
+  };
+}
+
+function closeSchDatesModal(){
+  document.getElementById('sch-dates-modal').style.display = 'none';
+  _editSchDatesIdx = -1;
+}
+
+function calPrevMonth(){
+  _calMonth--;
+  if(_calMonth < 0){ _calMonth = 11; _calYear--; }
+  renderCal();
+}
+function calNextMonth(){
+  _calMonth++;
+  if(_calMonth > 11){ _calMonth = 0; _calYear++; }
+  renderCal();
+}
+
+function getTimeVal(){
+  var sel = document.getElementById('cal-time-select').value;
+  if(sel === 'custom'){
+    return document.getElementById('cal-time-custom').value.trim() || '';
+  }
+  return sel;
+}
+
+function renderCal(){
+  if(_editSchDatesIdx < 0) return;
+  var sch = D.schools[_editSchDatesIdx];
+  var dates = sch.scheduledDates || [];
+  // datesをオブジェクトに変換（高速検索）
+  var dateMap = {};
+  dates.forEach(function(d){ dateMap[d] = sch.scheduledHours && sch.scheduledHours[d] || ''; });
+
+  document.getElementById('cal-title').textContent =
+    _calYear + '年' + (_calMonth+1) + '月';
+
+  var firstDay = new Date(_calYear, _calMonth, 1).getDay(); // 0=日
+  var lastDate = new Date(_calYear, _calMonth+1, 0).getDate();
+  var today = new Date().toISOString().slice(0,10);
+
+  var html = '<thead><tr>';
+  WDJ_H.forEach(function(w,i){
+    html += '<th style="padding:4px;text-align:center;font-size:.72rem;color:'+(i===0?'var(--coral)':i===6?'#5566aa':'var(--text2)')+';">'+w+'</th>';
+  });
+  html += '</tr></thead><tbody><tr>';
+
+  // 空白セル
+  for(var i=0;i<firstDay;i++) html += '<td></td>';
+
+  var col = firstDay;
+  for(var d=1;d<=lastDate;d++){
+    var dateStr = _calYear+'-'+String(_calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var dow = new Date(dateStr+'T00:00').getDay();
+    var isRegistered = dateStr in dateMap;
+    var isToday = dateStr === today;
+    var isWeekend = dow===0||dow===6;
+
+    var bg = isRegistered ? '#d4f5ee' : (isToday ? 'var(--foam)' : 'transparent');
+    var color = isRegistered ? '#0d7a5f' : (isWeekend ? (dow===0?'var(--coral)':'#5566aa') : 'var(--ink)');
+    var border = isToday ? '2px solid var(--wave)' : '1px solid transparent';
+    var timeLabel = isRegistered && dateMap[dateStr] ?
+      '<div style="font-size:.58rem;color:#0d7a5f;line-height:1.2;margin-top:1px;">'+dateMap[dateStr].split('〜')[0]+'<br>〜'+dateMap[dateStr].split('〜')[1]+'</div>' : '';
+
+    html += '<td onclick="toggleSchDate(\''+dateStr+'\')" style="padding:3px;text-align:center;cursor:pointer;border-radius:6px;background:'+bg+';border:'+border+';vertical-align:top;" title="'+(isRegistered?'クリックで削除':'クリックで追加')+'">' +
+      '<div style="font-size:.8rem;font-weight:'+(isRegistered?'700':'400')+';color:'+color+';">'+d+'</div>'+
+      timeLabel+
+      '</td>';
+
+    col++;
+    if(col >= 7 && d < lastDate){ html += '</tr><tr>'; col = 0; }
+  }
+  html += '</tr></tbody>';
+  document.getElementById('cal-table').innerHTML = html;
+}
+
+function toggleSchDate(dateStr){
+  if(_editSchDatesIdx < 0) return;
+  var sch = D.schools[_editSchDatesIdx];
+  if(!sch.scheduledDates) sch.scheduledDates = [];
+  if(!sch.scheduledHours) sch.scheduledHours = {};
+
+  var idx = sch.scheduledDates.indexOf(dateStr);
+  if(idx >= 0){
+    // 削除
+    sch.scheduledDates.splice(idx, 1);
+    delete sch.scheduledHours[dateStr];
+  } else {
+    // 追加
+    var timeVal = getTimeVal();
+    sch.scheduledDates.push(dateStr);
+    sch.scheduledDates.sort();
+    if(timeVal) sch.scheduledHours[dateStr] = timeVal;
+  }
+  renderCal();
+  renderSchDatesList();
+  renderSchoolTbl();
+  autoSave(false);
+}
+
+function removeSchDate(dateStr){
+  if(_editSchDatesIdx < 0) return;
+  var sch = D.schools[_editSchDatesIdx];
+  sch.scheduledDates = (sch.scheduledDates||[]).filter(function(d){ return d !== dateStr; });
+  if(sch.scheduledHours) delete sch.scheduledHours[dateStr];
+  renderCal();
+  renderSchDatesList();
+  renderSchoolTbl();
+  autoSave(false);
+}
+
+function clearSchDates(){
+  if(_editSchDatesIdx < 0) return;
+  if(!confirm('全ての実施日を削除します。よろしいですか？')) return;
+  D.schools[_editSchDatesIdx].scheduledDates = [];
+  D.schools[_editSchDatesIdx].scheduledHours = {};
+  renderCal();
+  renderSchDatesList();
+  renderSchoolTbl();
+  autoSave(false);
+}
+
+function renderSchDatesList(){
+  if(_editSchDatesIdx < 0) return;
+  var sch = D.schools[_editSchDatesIdx];
+  var dates = sch.scheduledDates || [];
+  var hours = sch.scheduledHours || {};
+  document.getElementById('sch-dates-cnt').textContent = dates.length + '日';
+  var el = document.getElementById('sch-dates-list');
+  if(!dates.length){
+    el.innerHTML = '<div class="empty-msg" style="font-size:.78rem;padding:12px;">実施日未登録（曜日設定で配置）</div>';
+    return;
+  }
+  el.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.77rem;">' +
+    dates.map(function(d){
+      var dt = new Date(d+'T00:00');
+      var dow = WDJ_SD[dt.getDay()];
+      var isWe = dt.getDay()===0||dt.getDay()===6;
+      var h = hours[d] || '−';
+      return '<tr style="border-bottom:1px solid var(--border);">' +
+        '<td style="padding:5px 8px;color:'+(isWe?'var(--coral)':'var(--ink)')+';">' +
+          (dt.getMonth()+1)+'月'+dt.getDate()+'日（'+dow+'）</td>' +
+        '<td style="padding:5px 4px;color:var(--text2);font-size:.72rem;">'+h+'</td>' +
+        '<td style="padding:5px 6px;text-align:right;">' +
+          '<button class="btn btn-coral btn-sm" onclick="removeSchDate(\''+d+'\')">削除</button>' +
+        '</td></tr>';
+    }).join('') + '</table>';
+}
+
+// getHoursForDayをscheduledHoursに対応させる
+var _origGetHours = getHoursForDay;
+getHoursForDay = function(sch, dateStr){
+  // scheduledDatesが設定されている場合はscheduledHoursを使う
+  if(sch.scheduledDates && sch.scheduledDates.length > 0 && sch.scheduledHours){
+    var h = sch.scheduledHours[dateStr];
+    if(h) return h;
+  }
+  // fallback: 曜日別時間設定
+  if(!sch.hours) return '';
+  var WDK = ['日','月','火','水','木','金','土'];
+  var dow = WDK[new Date(dateStr+'T00:00').getDay()];
+  return sch.hours[dow] || sch.hours['全日'] || '';
+};
+
+// モーダル外クリックで閉じる
+document.addEventListener('click', function(e){
+  var m = document.getElementById('sch-dates-modal');
+  if(m && m.style.display==='flex' && e.target===m) closeSchDatesModal();
+  var m2 = document.getElementById('days-modal');
+  if(m2 && m2.style.display==='flex' && e.target===m2) closeDaysModal();
+  var m3 = document.getElementById('hours-modal');
+  if(m3 && m3.style.display==='flex' && e.target===m3) closeHoursModal();
+});
+
+</script>
+</body>
+</html>
